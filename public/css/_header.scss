@@ -1,0 +1,79 @@
+﻿@use 'variables' as v;
+
+header {
+    display: flex;
+    flex-direction: row;
+    justify-content: space-between;
+    align-items: center;
+    margin-bottom: 0.5em;
+}
+
+
+.menu-overlay { display: none; }
+
+
+    body.menu-open { overflow: hidden; }
+    .menu-toggle {
+        display: grid;
+        place-items: center;
+        padding: 0;
+        position: relative;
+        z-index: 1002;
+        border: none;
+        background: none;
+        color: inherit;
+        font: inherit;
+        font-size: 1rem;
+        line-height: 1;
+        width: 1.5rem;
+        height: 1.5rem;
+        cursor: pointer;
+    }
+    .menu-overlay:not([hidden]) {
+        display: block;
+        position: fixed;
+        inset: 0;
+        z-index: 1000;
+        background: rgba(0, 0, 0, .55);
+    }
+    .header-link {
+        display: flex;
+        position: fixed;
+        top: 0;
+        right: 0;
+        z-index: 1001;
+        width: max-content;
+        min-width: 50vw;
+        max-width: 90vw;
+        height: 100dvh;
+        padding: 6rem 2rem 2rem;
+        flex-direction: column;
+        align-items: stretch;
+        gap: 0;
+        overflow-y: auto;
+        background: v.$dark-background-color;
+        box-shadow: -8px 0 30px rgba(0, 0, 0, .3);
+        transform: translateX(100%);
+        visibility: hidden;
+        transition: transform .3s ease, visibility .3s;
+        a { display: block; padding: .75rem 0; overflow-wrap: anywhere; }
+        a + a {
+            position: relative;
+
+            &::before {
+                content: '';
+                position: absolute;
+                top: 0;
+                left: -.75rem;
+                right: -.75rem;
+                border-top: 0.5px solid rgba(255, 255, 255, 0.5);
+            }
+        }
+    }
+    body.menu-open .menu-toggle {
+        position: absolute;
+        top: var(--menu-toggle-top);
+        left: 1rem;
+    }
+    body.menu-open .header-link { transform: translateX(0); visibility: visible; }
+

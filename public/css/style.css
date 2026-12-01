@@ -1,0 +1,367 @@
+header {
+  display: flex;
+  flex-direction: row;
+  justify-content: space-between;
+  align-items: center;
+  margin-bottom: 0.5em;
+}
+
+.menu-overlay {
+  display: none;
+}
+
+body.menu-open {
+  overflow: hidden;
+}
+
+.menu-toggle {
+  display: grid;
+  place-items: center;
+  padding: 0;
+  position: relative;
+  z-index: 1002;
+  border: none;
+  background: none;
+  color: inherit;
+  font: inherit;
+  font-size: 1rem;
+  line-height: 1;
+  width: 1.5rem;
+  height: 1.5rem;
+  cursor: pointer;
+}
+
+.menu-overlay:not([hidden]) {
+  display: block;
+  position: fixed;
+  inset: 0;
+  z-index: 1000;
+  background: rgba(0, 0, 0, 0.55);
+}
+
+.header-link {
+  display: flex;
+  position: fixed;
+  top: 0;
+  right: 0;
+  z-index: 1001;
+  width: max-content;
+  min-width: 50vw;
+  max-width: 90vw;
+  height: 100dvh;
+  padding: 6rem 2rem 2rem;
+  flex-direction: column;
+  align-items: stretch;
+  gap: 0;
+  overflow-y: auto;
+  background: rgb(11, 15, 11);
+  box-shadow: -8px 0 30px rgba(0, 0, 0, 0.3);
+  transform: translateX(100%);
+  visibility: hidden;
+  transition: transform 0.3s ease, visibility 0.3s;
+}
+.header-link a {
+  display: block;
+  padding: 0.75rem 0;
+  overflow-wrap: anywhere;
+}
+.header-link a + a {
+  position: relative;
+}
+.header-link a + a::before {
+  content: "";
+  position: absolute;
+  top: 0;
+  left: -0.75rem;
+  right: -0.75rem;
+  border-top: 0.5px solid rgba(255, 255, 255, 0.5);
+}
+
+body.menu-open .menu-toggle {
+  position: absolute;
+  top: var(--menu-toggle-top);
+  left: 1rem;
+}
+
+body.menu-open .header-link {
+  transform: translateX(0);
+  visibility: visible;
+}
+
+.presentation-container .text-image {
+  display: flex;
+  justify-content: space-between;
+  margin: 1em 0;
+}
+.presentation-container .text-image .presentation-image,
+.presentation-container .text-image .presentation-text {
+  max-width: 48%;
+  min-width: 48%;
+}
+.presentation-container .text-image .presentation-name {
+  text-align: left;
+  margin: 1em 0;
+}
+.presentation-container .text-image .presentation-image {
+  width: 50px;
+  min-height: 100%;
+  background-color: rgb(177, 169, 169);
+  border-radius: 20px;
+}
+.presentation-container .link-bar {
+  display: flex;
+  justify-content: space-between;
+}
+.presentation-container .link-bar * {
+  padding: 5px 1em;
+  border: 1px solid;
+  border-color: white;
+  border-radius: 20px;
+}
+
+main:has(> .connexion-form) {
+  display: flex;
+  flex-direction: column;
+}
+
+.connexion-form {
+  display: flex;
+  align-content: center;
+  justify-content: center;
+  width: 100%;
+  flex: 1;
+}
+.connexion-form form {
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  width: 100%;
+  padding: 0 3em;
+}
+.connexion-form form > p[role=alert] {
+  margin-bottom: 1rem;
+  text-align: center;
+}
+.connexion-form form div {
+  display: flex;
+  flex-direction: column;
+}
+.connexion-form form div input {
+  height: 2em;
+  margin: 5px 0;
+  border-radius: 5px;
+}
+.connexion-form form .password-field {
+  position: relative;
+}
+.connexion-form form .password-field input {
+  padding-right: 2.5rem;
+}
+.connexion-form form .password-field .password-toggle {
+  position: absolute;
+  top: 50%;
+  right: 0.25rem;
+  transform: translateY(-50%);
+  width: 2rem;
+  height: 100%;
+  padding: 0;
+  border: 0;
+  background: transparent;
+  color: #24371b;
+  cursor: pointer;
+}
+.connexion-form form .password-field .password-toggle:focus-visible {
+  outline: 2px solid currentColor;
+  outline-offset: -4px;
+}
+.connexion-form form .password-field .password-toggle svg {
+  display: block;
+  width: 1rem;
+  margin: auto;
+}
+.connexion-form form .password-field input[type=password] + .password-toggle .password-toggle-slash {
+  display: none;
+}
+.connexion-form form > button[type=submit] {
+  margin-top: 0.75rem;
+  padding: 0.625rem 1rem;
+  border: 0;
+  border-radius: 0.375rem;
+  background-color: #24371b;
+  color: white;
+  font: inherit;
+  font-weight: 600;
+  cursor: pointer;
+}
+.connexion-form form > button[type=submit]:hover {
+  background-color: #42523a;
+}
+.connexion-form form > button[type=submit]:focus-visible {
+  outline: 2px solid #c8cec8;
+  outline-offset: 3px;
+}
+
+footer {
+  text-align: center;
+}
+
+.admin-page {
+  max-width: 56rem;
+  margin: 0 auto;
+  padding: 2rem 0;
+}
+.admin-page h1 {
+  font-size: clamp(2rem, 5vw, 3rem);
+  margin-bottom: 0.5rem;
+}
+.admin-page .admin-logout {
+  margin-bottom: 1rem;
+}
+.admin-page .admin-logout button {
+  padding: 0.5rem 0.75rem;
+  border: 1px solid #596653;
+  border-radius: 0.375rem;
+  background-color: #24371b;
+  color: inherit;
+  font: inherit;
+  cursor: pointer;
+}
+.admin-page .admin-note {
+  color: #c1ccbc;
+}
+.admin-page > .admin-note {
+  margin-bottom: 1.5rem;
+}
+.admin-page .admin-section {
+  margin-bottom: 0.75rem;
+  border: 1px solid #495743;
+  border-radius: 0.625rem;
+  background-color: rgb(11, 15, 11);
+}
+.admin-page .admin-section > summary {
+  display: flex;
+  align-items: center;
+  gap: 0.75rem;
+  padding: 1rem;
+  font-weight: 600;
+  list-style: none;
+}
+.admin-page .admin-section > summary::-webkit-details-marker {
+  display: none;
+}
+.admin-page .admin-section > summary::before {
+  content: "";
+  width: 0.5rem;
+  height: 0.5rem;
+  flex-shrink: 0;
+  border-right: 2px solid currentColor;
+  border-bottom: 2px solid currentColor;
+  transform: rotate(-45deg);
+}
+.admin-page .admin-section[open] > summary::before {
+  transform: rotate(45deg);
+}
+.admin-page summary {
+  cursor: pointer;
+}
+.admin-page summary:focus-visible {
+  outline: 2px solid #a7cf86;
+  outline-offset: -3px;
+}
+.admin-page .admin-count {
+  margin-left: auto;
+  padding: 0.125rem 0.625rem;
+  border-radius: 1rem;
+  background-color: #24371b;
+}
+.admin-page .admin-section-content {
+  padding: 1rem;
+  border-top: 1px solid #495743;
+}
+.admin-page .admin-entry {
+  margin-top: 0.75rem;
+}
+.admin-page .admin-entry > summary {
+  padding: 0.5rem 0;
+  color: #c2dfa9;
+}
+.admin-page .admin-fields {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 16rem), 1fr));
+  gap: 1rem;
+}
+.admin-page .admin-fields label {
+  display: grid;
+  align-content: start;
+  gap: 0.375rem;
+  min-width: 0;
+}
+.admin-page .admin-fields .admin-field-wide {
+  grid-column: 1/-1;
+}
+.admin-page .admin-fields input,
+.admin-page .admin-fields textarea {
+  width: 100%;
+  min-width: 0;
+  padding: 0.625rem;
+  border: 1px solid #596653;
+  border-radius: 0.375rem;
+  background-color: #1b2518;
+  color: inherit;
+  color-scheme: dark;
+  font: inherit;
+}
+.admin-page .admin-fields textarea {
+  resize: vertical;
+}
+
+* {
+  margin: 0;
+  box-sizing: border-box;
+}
+
+html {
+  scrollbar-color: rgb(24, 24, 24);
+  scrollbar-width: auto;
+  font-family: "Space Grotesk", sans-serif;
+}
+
+.name > h1,
+.name > h3 {
+  line-height: 0.8;
+}
+
+body {
+  background-color: rgb(11, 15, 11);
+  color: white;
+  padding: 1em;
+  min-height: 100dvh;
+  display: flex;
+  flex-direction: column;
+}
+body li {
+  list-style-type: none;
+}
+body section {
+  padding: 1em 0;
+}
+body section + section::before {
+  content: "";
+  display: block;
+  height: 1px;
+  transform: scaleY(0.5);
+  margin-bottom: 1.5rem;
+  background: linear-gradient(to right, transparent, rgba(255, 255, 255, 0.35) 25%, rgba(255, 255, 255, 0.35) 75%, transparent);
+}
+body {
+  background-image: radial-gradient(ellipse at 0% 15%, rgba(100, 160, 65, 0.25), transparent 45%), radial-gradient(ellipse at 100% 65%, rgba(100, 160, 65, 0.2), transparent 40%);
+}
+body main {
+  flex: 1;
+}
+body a {
+  text-decoration: none;
+  color: white;
+}
+
+/*# sourceMappingURL=style.css.map */

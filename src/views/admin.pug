@@ -1,0 +1,54 @@
+﻿extends layout
+
+mixin champs(fields)
+    .admin-fields
+        each field in fields
+            label(class=field[1] === 'textarea' ? 'admin-field-wide' : undefined)
+                span= field[0]
+                if field[1] === 'textarea'
+                    textarea(rows="4")= field[2]
+                else
+                    input(type=field[1] || 'text' value=field[2])
+
+block content
+    -
+        const profil = [
+            ['Prénom'], ['Nom'], ['E-mail', 'email'], ['Nouveau mot de passe', 'password'],
+            ['Téléphone', 'tel'], ['Date de naissance', 'date'], ['Description', 'textarea'],
+            ['GitHub', 'url'], ['LinkedIn', 'url'], ['CV', 'file'], ['Photo de profil', 'file']
+        ];
+        const sections = [
+            { titre: 'Catégories', elements: [], champs: [['Nom']] },
+            { titre: 'Formations', elements: [], champs: [['Nom'], ['Lieu'], ['Date'], ['Description', 'textarea']] },
+            { titre: 'Expériences professionnelles', elements: [], champs: [['Domaine'], ['Nom de l’entreprise'], ['Date'], ['Durée'], ['Description', 'textarea']] },
+            { titre: 'Photos', elements: [], champs: [['Fichier', 'file'], ['Texte alternatif'], ['Projet associé']] },
+            { titre: 'Projets', elements: [], champs: [['Nom'], ['Catégories'], ['Compétences'], ['Description', 'textarea']] },
+            { titre: 'Compétences', elements: [], champs: [['Nom']] }
+        ];
+
+    .admin-page
+        h1 Administration
+        form(method="post" action="/deconnexion" class="admin-logout")
+            button(type="submit") Se déconnecter
+        p.admin-note Les champs sont modifiables pour prévisualiser la page. Les modifications ne sont pas enregistrées.
+        details.admin-section
+            summary
+                span Présentation
+            .admin-section-content
+                +champs(profil)
+        each rubrique in sections
+            details.admin-section
+                summary
+                    span= rubrique.titre
+                    span.admin-count(aria-label=rubrique.elements.length + ' éléments')= rubrique.elements.length
+                .admin-section-content
+                    if rubrique.elements.length
+                        each element in rubrique.elements
+                            details.admin-entry
+                                summary= element.titre
+                                +champs(rubrique.champs.map((champ, index) => [champ[0], champ[1], element.valeurs[index]]))
+                    else
+                        p.admin-note Aucun élément enregistré.
+                    details.admin-entry
+                        summary Nouvel élément
+                        +champs(rubrique.champs)

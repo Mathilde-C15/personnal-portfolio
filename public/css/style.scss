@@ -1,0 +1,80 @@
+@use 'variables' as v;
+@use 'header';
+@use 'presentation';
+@use 'connexion';
+@use 'footer';
+@use 'admin';
+
+* {
+    margin: 0;
+    box-sizing: border-box;
+}
+
+html {
+    scrollbar-color: rgb(24, 24, 24);
+    scrollbar-width: auto;
+    font-family: v.$fonts;
+}
+
+.name {
+    > h1,
+    > h3 {
+        line-height: 0.8;
+    }
+}
+
+body {
+    background-color: v.$dark-background-color;
+    color: white;
+    padding: 1em;
+    min-height: 100dvh;
+    display: flex;
+    flex-direction: column;
+
+    li {
+        list-style-type: none;
+    }
+
+    section {
+        padding: v.$margin;
+        
+        & + section::before {
+            content: '';
+            display: block;
+            height: 1px;
+            transform: scaleY(0.5);
+            margin-bottom: 1.5rem;
+            background: linear-gradient(
+                to right,
+                transparent,
+                rgba(255, 255, 255, 0.35) 25%,
+                rgba(255, 255, 255, 0.35) 75%,
+                transparent
+            );
+        }
+    }
+
+    background-image:
+        radial-gradient(
+            ellipse at 0% 15%,
+            rgba(100, 160, 65, 0.25),
+            transparent 45%
+        ),
+        radial-gradient(
+            ellipse at 100% 65%,
+            rgba(100, 160, 65, 0.20),
+            transparent 40%
+        );
+
+    main {
+        flex: 1;
+    }
+
+    a {
+        text-decoration: none;
+        color: v.$text-color;
+    }
+}
+
+
+

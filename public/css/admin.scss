@@ -1,0 +1,132 @@
+﻿@use 'variables' as v;
+
+.admin-page {
+    max-width: 56rem;
+    margin: 0 auto;
+    padding: 2rem 0;
+
+    h1 {
+        font-size: clamp(2rem, 5vw, 3rem);
+        margin-bottom: 0.5rem;
+    }
+
+    .admin-logout {
+        margin-bottom: 1rem;
+
+        button {
+            padding: 0.5rem 0.75rem;
+            border: 1px solid #596653;
+            border-radius: 0.375rem;
+            background-color: #24371b;
+            color: inherit;
+            font: inherit;
+            cursor: pointer;
+        }
+    }
+
+    .admin-note {
+        color: #c1ccbc;
+    }
+
+    > .admin-note {
+        margin-bottom: 1.5rem;
+    }
+
+    .admin-section {
+        margin-bottom: 0.75rem;
+        border: 1px solid #495743;
+        border-radius: 0.625rem;
+        background-color: v.$dark-background-color;
+
+        > summary {
+            display: flex;
+            align-items: center;
+            gap: 0.75rem;
+            padding: 1rem;
+            font-weight: 600;
+            list-style: none;
+
+            &::-webkit-details-marker {
+                display: none;
+            }
+
+            &::before {
+                content: '';
+                width: 0.5rem;
+                height: 0.5rem;
+                flex-shrink: 0;
+                border-right: 2px solid currentColor;
+                border-bottom: 2px solid currentColor;
+                transform: rotate(-45deg);
+            }
+        }
+
+        &[open] > summary::before {
+            transform: rotate(45deg);
+        }
+    }
+
+    summary {
+        cursor: pointer;
+
+        &:focus-visible {
+            outline: 2px solid #a7cf86;
+            outline-offset: -3px;
+        }
+    }
+
+    .admin-count {
+        margin-left: auto;
+        padding: 0.125rem 0.625rem;
+        border-radius: 1rem;
+        background-color: #24371b;
+    }
+
+    .admin-section-content {
+        padding: 1rem;
+        border-top: 1px solid #495743;
+    }
+
+    .admin-entry {
+        margin-top: 0.75rem;
+
+        > summary {
+            padding: 0.5rem 0;
+            color: #c2dfa9;
+        }
+    }
+
+    .admin-fields {
+        display: grid;
+        grid-template-columns: repeat(auto-fit, minmax(min(100%, 16rem), 1fr));
+        gap: 1rem;
+
+        label {
+            display: grid;
+            align-content: start;
+            gap: 0.375rem;
+            min-width: 0;
+        }
+
+        .admin-field-wide {
+            grid-column: 1 / -1;
+        }
+
+        input,
+        textarea {
+            width: 100%;
+            min-width: 0;
+            padding: 0.625rem;
+            border: 1px solid #596653;
+            border-radius: 0.375rem;
+            background-color: #1b2518;
+            color: inherit;
+            color-scheme: dark;
+            font: inherit;
+        }
+
+        textarea {
+            resize: vertical;
+        }
+    }
+}
