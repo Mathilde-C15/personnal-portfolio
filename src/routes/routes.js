@@ -26,16 +26,30 @@ router.get('/', async (req, res) => {
         attributes: ['description']
     });
 
-    // formations
-    // const formations = await Formation.
-    // projects
-    // skills
-    // experiences
+    const competences = await Skill.findAll({
+        order: [['name', 'ASC']]
+    })
+
+    const formations = await Formation.findAll({
+        order: [['beginningDate', 'DESC']]
+    });
+
+    const projects = await Project.findAll({});
+
+    const experiences = await Experience.findAll({
+        order: [['beginningDate', 'Desc']]
+    })
     // photo
 
-    const projet = await Project.findPy
+    // const projet = await Project.findPy
 
-    res.render('index', { description: description?.description});
+    res.render('index', { 
+        description: description?.description,
+        competences,
+        projects,
+        experiences,
+        formations
+    });
 });
 
 // Page connexion

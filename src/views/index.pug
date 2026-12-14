@@ -17,13 +17,39 @@ block content
             a(href="#contact") Me contacter
     section(class="competences-container" id="competences")
         h2 Compétences
-        | <!-- 01 — Développement Front-end HTML / CSS · Tailwind CSS · JavaScript · TypeScript · ReactJS · UX/UI 02 — Développement Back-end & Outils Node.js · PHP · SQL · MongoDB · Docker · Git 03 — Cybersécurité & Intelligence artificielle Cybersécurité · Prompting IA Domaines d'intérêt et d'approfondissement -->
+        ul
+            each competence in competences 
+                li= competence.name 
+            else
+                li Aucune compétence n'a été trouvé.
     section(class="projects-container" id="projets")
         h2 Projets
+        ul 
+            each project in projects 
+                li= project.name 
+                li= project.description
+            else 
+                li Aucun projet n'a été trouvé.
     section(class="experiences-pro-container")
         h2 Expériences professionnelles
+        ul  
+            each experience in experiences 
+                li= experience.domain
+                li= experience.companyName 
+                li= experience.description 
+                li= experience.beginningDate 
+                li= experience.endDate
     section(class="formations-container" id="formations")
         h2 Formations
+        ul 
+            each formation in formations 
+                li= formation.name
+                li= formation.place 
+                li= formation.description 
+                li= formation.beginningDate 
+                li= formation.endDate
+            else 
+                li Aucune formation n'a été trouvée.
     section(class="contact-container" id="contact")
         h2 Contact
         form(action="POST")
