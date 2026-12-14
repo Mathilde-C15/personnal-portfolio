@@ -24,6 +24,38 @@
         }
     }
 
+    .admin-form > button {
+        margin-top: 1rem;
+        padding: 0.5rem 0.75rem;
+        border: 1px solid #596653;
+        border-radius: 0.375rem;
+        background-color: #24371b;
+        color: inherit;
+        font: inherit;
+        cursor: pointer;
+    }
+
+    .admin-delete > button {
+        border-color: #b46a66;
+        background-color: #472824;
+    }
+
+    .admin-choices {
+        min-width: 0;
+        padding: 0.625rem;
+        border: 1px solid #596653;
+        border-radius: 0.375rem;
+
+        label {
+            display: flex;
+            align-items: center;
+        }
+
+        input[type="checkbox"] {
+            width: auto;
+        }
+    }
+
     .admin-note {
         color: #c1ccbc;
     }
@@ -113,6 +145,7 @@
         }
 
         input,
+        select,
         textarea {
             width: 100%;
             min-width: 0;

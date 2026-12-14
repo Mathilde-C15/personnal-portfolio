@@ -18,7 +18,8 @@ Skill.init(
     {
         sequelize,
         modelName: 'Skill',
-        tableName: 'skill'
+        tableName: 'skill',
+        timestamps: false
     }
 );
 

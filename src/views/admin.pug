@@ -1,43 +1,85 @@
-﻿extends layout
+extends layout
 
-mixin champs(fields)
+mixin champs(fields, element)
     .admin-fields
         each field in fields
-            label(class=field[1] === 'textarea' ? 'admin-field-wide' : undefined)
-                span= field[0]
-                if field[1] === 'textarea'
-                    textarea(rows="4")= field[2]
-                else
-                    input(type=field[1] || 'text' value=field[2])
+            - const value = element[field.name]
+            if field.multiple
+                fieldset.admin-choices
+                    legend= field.label
+                    input(type="hidden" name=field.name value="")
+                    each option in field.options
+                        label
+                            input(type="checkbox" name=field.name value=option.id checked=(value || []).some(item => item.id === option.id))
+                            span= option.name
+                    else
+                        p.admin-note Aucun choix disponible.
+            else
+                label(class=field.type === 'textarea' ? 'admin-field-wide' : undefined)
+                    span= field.label
+                    if field.type === 'textarea'
+                        textarea(name=field.name rows="4")= value
+                    else if field.type === 'file'
+                        input(name=field.name type='file' accept=field.accept || 'image/jpeg,image/png,image/webp' required=field.required)
+                    else if field.options
+                        select(name=field.name required=field.required)
+                            if !field.required
+                                option(value="") Aucun
+                            each option in field.options
+                                option(value=option.id selected=value === option.id)= option.name
+                    else
+                        input(name=field.name required=field.required type=field.type || 'text' value=value maxlength=field.maxlength autocomplete=field.type === 'password' ? 'new-password' : undefined)
+
+mixin formulaire(action, fields, element, profile, creation)
+    - const upload = fields.some(field => field.type === 'file')
+    form.admin-form(method="post" action=action enctype=upload ? 'multipart/form-data' : undefined data-profile=profile ? 'true' : undefined data-create=creation ? 'true' : undefined novalidate=profile)
+        +champs(fields, element)
+        button(type="submit")= creation ? 'Ajouter' : profile ? 'Enregistrer la présentation' : 'Enregistrer'
+        p.admin-note(role="status")
 
 block content
+    script(src="/js/admin.js" defer)
     -
-        const profil = [
-            ['Prénom'], ['Nom'], ['E-mail', 'email'], ['Nouveau mot de passe', 'password'],
-            ['Téléphone', 'tel'], ['Date de naissance', 'date'], ['Description', 'textarea'],
-            ['GitHub', 'url'], ['LinkedIn', 'url'], ['CV', 'file'], ['Photo de profil', 'file']
+        const champ = (label, name, type, maxlength) => ({ label, name, type, maxlength });
+        const debut = { ...champ('Date de début', 'beginningDate', 'date'), required: true };
+        const fin = { ...champ('Date de fin', 'endDate', 'date'), required: true };
+        const image = { label: 'Photo', name: 'image', type: 'file', required: true };
+        const nom = champ('Nom', 'name', 'text', 100);
+        const description = champ('Description', 'description', 'textarea');
+        const choixPhotos = photos.map(photo => ({ id: photo.id, name: photo.alt || photo.image_path }));
+        const profilChamps = [
+            champ('Prénom', 'name', 'text', 50), champ('Nom', 'familyName', 'text', 50),
+            champ('E-mail', 'email', 'email', 100), champ('Nouveau mot de passe', 'password', 'password'),
+            champ('Téléphone', 'phone', 'tel', 20), champ('Date de naissance', 'birthdate', 'date'),
+            description, champ('GitHub', 'github', 'url', 256), champ('LinkedIn', 'linkedin', 'url', 256),
+            { label: 'CV (PDF, 5 Mo maximum)', name: 'cvFile', type: 'file', accept: '.pdf,application/pdf' },
+            { label: 'Photo de profil', name: 'id_picture', options: choixPhotos, required: true }
         ];
         const sections = [
-            { titre: 'Catégories', elements: [], champs: [['Nom']] },
-            { titre: 'Formations', elements: [], champs: [['Nom'], ['Lieu'], ['Date'], ['Description', 'textarea']] },
-            { titre: 'Expériences professionnelles', elements: [], champs: [['Domaine'], ['Nom de l’entreprise'], ['Date'], ['Durée'], ['Description', 'textarea']] },
-            { titre: 'Photos', elements: [], champs: [['Fichier', 'file'], ['Texte alternatif'], ['Projet associé']] },
-            { titre: 'Projets', elements: [], champs: [['Nom'], ['Catégories'], ['Compétences'], ['Description', 'textarea']] },
-            { titre: 'Compétences', elements: [], champs: [['Nom']] }
+            { titre: 'Catégories', chemin: 'categories', elements: categories, champs: [nom] },
+            { titre: 'Formations', chemin: 'formations', elements: formations, champs: [nom, champ('Lieu', 'place', 'text', 100), debut, fin, description] },
+            { titre: 'Expériences professionnelles', chemin: 'experiences', elements: experiences, champs: [champ('Domaine', 'domain', 'text', 100), champ('Nom de l’entreprise', 'companyName', 'text', 100), debut, fin, description] },
+            { titre: 'Photos', chemin: 'photos', elements: photos, champs: [champ('Chemin de l’image', 'image_path', 'text', 256), champ('Texte alternatif', 'alt', 'text', 100), { label: 'Projet associé', name: 'id_project', options: projets }] },
+            { titre: 'Projets', chemin: 'projets', elements: projets, champs: [nom, { label: 'Catégories', name: 'categories', options: categories, multiple: true }, { label: 'Compétences', name: 'skills', options: competences, multiple: true }, description] },
+            { titre: 'Compétences', chemin: 'competences', elements: competences, champs: [nom] }
         ];
 
     .admin-page
         h1 Administration
         form(method="post" action="/deconnexion" class="admin-logout")
             button(type="submit") Se déconnecter
-        p.admin-note Les champs sont modifiables pour prévisualiser la page. Les modifications ne sont pas enregistrées.
         details.admin-section
             summary
                 span Présentation
             .admin-section-content
-                +champs(profil)
+                if profil
+                    - const cvLocal = typeof profil.cv === 'string' && /^\/(?![\/\\])/.test(profil.cv)
+                    a.admin-current-cv(href=cvLocal ? profil.cv : undefined hidden=!cvLocal target="_blank" rel="noopener") Voir le CV actuel
+                    +formulaire('/admin/utilisateurs/' + profil.id, profilChamps, profil, true)
+                else
+                    p.admin-note Profil introuvable.
         each rubrique in sections
-            details.admin-section
+            details.admin-section(id='rubrique-' + rubrique.chemin)
                 summary
                     span= rubrique.titre
                     span.admin-count(aria-label=rubrique.elements.length + ' éléments')= rubrique.elements.length
@@ -45,10 +87,20 @@ block content
                     if rubrique.elements.length
                         each element in rubrique.elements
                             details.admin-entry
-                                summary= element.titre
-                                +champs(rubrique.champs.map((champ, index) => [champ[0], champ[1], element.valeurs[index]]))
+                                summary= element.name || element.companyName || element.alt || element.image_path
+                                if rubrique.chemin === 'projets'
+                                    - const imagesProjet = photos.filter(photo => photo.id_project === element.id)
+                                    each photo in imagesProjet
+                                        img(src=photo.image_path alt=photo.alt width="160" loading="lazy")
+                                    +formulaire('/admin/projets/' + element.id, [...rubrique.champs, { ...image, label: imagesProjet.length ? 'Ajouter une photo' : 'Photo du projet', required: !imagesProjet.length }], element)
+                                else
+                                    +formulaire('/admin/' + rubrique.chemin + '/' + element.id, rubrique.champs, element)
+                                form.admin-form.admin-delete(method="post" action='/admin/' + rubrique.chemin + '/' + element.id + '/supprimer' data-delete="true")
+                                    button(type="submit") Supprimer
+                                    p.admin-note(role="status")
                     else
                         p.admin-note Aucun élément enregistré.
                     details.admin-entry
-                        summary Nouvel élément
-                        +champs(rubrique.champs)
+                        summary Ajouter un élément
+                        - const creationChamps = rubrique.chemin === 'photos' ? [image, ...rubrique.champs.slice(1)] : rubrique.chemin === 'projets' ? [...rubrique.champs, image] : rubrique.champs
+                        +formulaire('/admin/' + rubrique.chemin, creationChamps, {}, false, true)

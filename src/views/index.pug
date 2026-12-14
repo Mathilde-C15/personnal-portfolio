@@ -8,7 +8,8 @@ block content
                 div(class="name presentation-name")
                     h1 Mathilde
                     h1 Cotelle
-                p Etudiante en 2ème année de Bachelor Développement Full-Stack, interessée par les nouvelles technologies et la cybersécurité.
+                if description
+                    p= description
             div(class="presentation-image")
         div(class="link-bar")
             a(href="https://www.linkedin.com/in/mathildecotelle/") LinkedIn
@@ -25,3 +26,17 @@ block content
         h2 Formations
     section(class="contact-container" id="contact")
         h2 Contact
+        form(action="POST")
+            ul
+                li
+                    label(for="first-name") Prénom :
+                    input(type="text")
+                    label(for="last-name")  Nom :
+                    input(type="text")
+                li 
+                    label(for="email") Email :
+                    input(type="email")
+                li 
+                    label(for="message") Votre message :
+                    input(type="text")
+

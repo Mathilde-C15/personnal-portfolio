@@ -22,7 +22,11 @@ Formation.init(
             type: DataTypes.TEXT,
             allowNull: false
         },
-        date: {
+        beginningDate: {
+            type: DataTypes.DATEONLY,
+            allowNull: false
+        },
+        endDate: {
             type: DataTypes.DATEONLY,
             allowNull: false
         }
@@ -30,7 +34,8 @@ Formation.init(
     {
         sequelize,
         modelName: 'Formation',
-        tableName: 'formation'
+        tableName: 'formation',
+        timestamps: false
     }
 );
 

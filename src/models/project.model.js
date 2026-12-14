@@ -1,5 +1,7 @@
 const { DataTypes, Model } = require('sequelize');
 const { sequelize } = require('../config/sequelize');
+const { Categorie } = require('./categorie.model');
+const { Skill } = require('./skill.model');
 
 class Project extends Model {}
 
@@ -17,21 +19,28 @@ Project.init(
         description: {
             type: DataTypes.TEXT,
             allowNull: false
-        },
-        id_skill: {
-            type: DataTypes.INTEGER,
-            allowNull: false
-        },
-        id_categorie: {
-            type: DataTypes.INTEGER,
-            allowNull: false
         }
     },
     {
         sequelize,
         modelName: 'Project',
-        tableName: 'project'
+        tableName: 'project',
+        timestamps: false
     }
 );
+
+Project.belongsToMany(Categorie, {
+    as: 'categories',
+    through: { model: 'category_project', timestamps: false },
+    foreignKey: 'id_project',
+    otherKey: 'id_category'
+});
+
+Project.belongsToMany(Skill, {
+    as: 'skills',
+    through: { model: 'skill_project', timestamps: false },
+    foreignKey: 'id_project',
+    otherKey: 'id_skill'
+});
 
 module.exports = { Project };

@@ -16,18 +16,21 @@ function jetonSession(req) {
     return /(?:^|;\s*)portfolio_session=([a-f0-9]{64})(?=;|$)/.exec(req.get('cookie') || '')?.[1];
 }
 
-function ouvrirSession(req, res) {
+function ouvrirSession(req, res, userId) {
     sessions.delete(jetonSession(req));
     const jeton = randomBytes(32).toString('hex');
-    sessions.set(jeton, Date.now() + dureeSession);
+    sessions.set(jeton, { userId, expiration: Date.now() + dureeSession });
     res.cookie(nomCookie, jeton, { ...optionsCookie, maxAge: dureeSession });
 }
 
 function sessionRequise(req, res, next) {
-    if ((sessions.get(jetonSession(req)) || 0) <= Date.now()) {
+    const session = sessions.get(jetonSession(req));
+
+    if (!session || session.expiration <= Date.now()) {
         return res.redirect(303, '/connexion');
     }
 
+    res.locals.userId = session.userId;
     next();
 }
 
@@ -67,8 +70,8 @@ function limiterTentatives(req, res, next) {
 
 setInterval(() => {
     const maintenant = Date.now();
-    for (const [jeton, expiration] of sessions) {
-        if (expiration <= maintenant) sessions.delete(jeton);
+    for (const [jeton, session] of sessions) {
+        if (session.expiration <= maintenant) sessions.delete(jeton);
     }
     for (const [ip, entree] of tentatives) {
         if (entree.expiration <= maintenant) tentatives.delete(ip);

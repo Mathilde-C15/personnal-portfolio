@@ -1,3 +1,6 @@
 node_modules/
 .env
 portfolio_bdd.sql
+maquettes/
+schema-uml/
+public/uploads/

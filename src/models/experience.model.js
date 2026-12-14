@@ -22,19 +22,20 @@ Experience.init(
             type: DataTypes.TEXT,
             allowNull: false
         },
-        date: {
+        beginningDate: {
             type: DataTypes.DATEONLY,
             allowNull: false
         },
-        duration: {
-            type: DataTypes.STRING(20),
+        endDate: {
+            type: DataTypes.DATEONLY,
             allowNull: false
         }
     },
     {
         sequelize,
         modelName: 'Experience',
-        tableName: 'experience'
+        tableName: 'experience',
+        timestamps: false
     }
 );
 

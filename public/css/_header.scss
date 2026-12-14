@@ -57,6 +57,10 @@ header {
         visibility: hidden;
         transition: transform .3s ease, visibility .3s;
         a { display: block; padding: .75rem 0; overflow-wrap: anywhere; }
+        .menu-admin {
+            margin-top: auto;
+            text-align: left;
+        }
         a + a {
             position: relative;
 

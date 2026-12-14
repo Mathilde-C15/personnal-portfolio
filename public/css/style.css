@@ -65,6 +65,10 @@ body.menu-open {
   padding: 0.75rem 0;
   overflow-wrap: anywhere;
 }
+.header-link .menu-admin {
+  margin-top: auto;
+  text-align: left;
+}
 .header-link a + a {
   position: relative;
 }
@@ -226,6 +230,33 @@ footer {
   font: inherit;
   cursor: pointer;
 }
+.admin-page .admin-form > button {
+  margin-top: 1rem;
+  padding: 0.5rem 0.75rem;
+  border: 1px solid #596653;
+  border-radius: 0.375rem;
+  background-color: #24371b;
+  color: inherit;
+  font: inherit;
+  cursor: pointer;
+}
+.admin-page .admin-delete > button {
+  border-color: #b46a66;
+  background-color: #472824;
+}
+.admin-page .admin-choices {
+  min-width: 0;
+  padding: 0.625rem;
+  border: 1px solid #596653;
+  border-radius: 0.375rem;
+}
+.admin-page .admin-fields .admin-choices label {
+  display: flex;
+  align-items: center;
+}
+.admin-page .admin-fields .admin-choices input[type=checkbox] {
+  width: auto;
+}
 .admin-page .admin-note {
   color: #c1ccbc;
 }
@@ -300,6 +331,7 @@ footer {
   grid-column: 1/-1;
 }
 .admin-page .admin-fields input,
+.admin-page .admin-fields select,
 .admin-page .admin-fields textarea {
   width: 100%;
   min-width: 0;
