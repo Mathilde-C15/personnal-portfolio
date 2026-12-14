@@ -56,12 +56,12 @@ block content
             { label: 'Photo de profil', name: 'id_picture', options: choixPhotos, required: true }
         ];
         const sections = [
-            { titre: 'Catégories', chemin: 'categories', elements: categories, champs: [nom] },
-            { titre: 'Formations', chemin: 'formations', elements: formations, champs: [nom, champ('Lieu', 'place', 'text', 100), debut, fin, description] },
-            { titre: 'Expériences professionnelles', chemin: 'experiences', elements: experiences, champs: [champ('Domaine', 'domain', 'text', 100), champ('Nom de l’entreprise', 'companyName', 'text', 100), debut, fin, description] },
-            { titre: 'Photos', chemin: 'photos', elements: photos, champs: [champ('Chemin de l’image', 'image_path', 'text', 256), champ('Texte alternatif', 'alt', 'text', 100), { label: 'Projet associé', name: 'id_project', options: projets }] },
+            { titre: 'Compétences', chemin: 'competences', elements: competences, champs: [nom] },
             { titre: 'Projets', chemin: 'projets', elements: projets, champs: [nom, { label: 'Catégories', name: 'categories', options: categories, multiple: true }, { label: 'Compétences', name: 'skills', options: competences, multiple: true }, description] },
-            { titre: 'Compétences', chemin: 'competences', elements: competences, champs: [nom] }
+            { titre: 'Catégories', chemin: 'categories', elements: categories, champs: [nom] },
+            { titre: 'Expériences professionnelles', chemin: 'experiences', elements: experiences, champs: [champ('Domaine', 'domain', 'text', 100), champ('Nom de l’entreprise', 'companyName', 'text', 100), debut, fin, description] },
+            { titre: 'Formations', chemin: 'formations', elements: formations, champs: [nom, champ('Lieu', 'place', 'text', 100), debut, fin, description] },
+            { titre: 'Photos', chemin: 'photos', elements: photos, champs: [champ('Chemin de l’image', 'image_path', 'text', 256), champ('Texte alternatif', 'alt', 'text', 100), { label: 'Projet associé', name: 'id_project', options: projets }] }
         ];
 
     .admin-page

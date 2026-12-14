@@ -26,6 +26,8 @@ router.get('/', async (req, res) => {
         attributes: ['description']
     });
 
+    const projet = await Project.findPy
+
     res.render('index', { description: description?.description});
 });
 
@@ -88,7 +90,7 @@ router.post('/admin/competences/:id/supprimer', modificationAdmin, deleteSkill);
 
 // 404
 router.use((req, res) => {
-    res.status(404).send('Page introuvable');
+    res.status(404).render('error/404');
 });
 
 module.exports = router;
