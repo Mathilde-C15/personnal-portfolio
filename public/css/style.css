@@ -250,11 +250,11 @@ footer {
   border: 1px solid #596653;
   border-radius: 0.375rem;
 }
-.admin-page .admin-fields .admin-choices label {
+.admin-page .admin-choices label {
   display: flex;
   align-items: center;
 }
-.admin-page .admin-fields .admin-choices input[type=checkbox] {
+.admin-page .admin-choices input[type=checkbox] {
   width: auto;
 }
 .admin-page .admin-note {
@@ -345,6 +345,82 @@ footer {
 }
 .admin-page .admin-fields textarea {
   resize: vertical;
+}
+
+.error {
+  display: grid;
+  place-items: center;
+  padding-block: clamp(1rem, 5vh, 3rem);
+}
+.error .error-panel {
+  width: min(100%, 56rem);
+  overflow: hidden;
+  border: 1px solid rgba(177, 218, 150, 0.24);
+  border-radius: 20px;
+  background: rgba(11, 15, 11, 0.85);
+}
+.error .error-warp {
+  position: relative;
+  isolation: isolate;
+  display: grid;
+  place-items: center;
+  min-height: 320px;
+  background: radial-gradient(ellipse at center, #29452b, #101910 76%);
+  color: #d3efbf;
+  font-size: clamp(2.5rem, 10vw, 8rem);
+  font-weight: 700;
+  text-align: center;
+}
+.error .error-warp > .letter-glitch {
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  pointer-events: none;
+}
+.error .error-content {
+  display: grid;
+  justify-items: center;
+  gap: 1rem;
+  padding: clamp(1.5rem, 5vw, 3rem);
+  border-top: 1px solid rgba(177, 218, 150, 0.24);
+  text-align: center;
+}
+.error .error-content h1 {
+  font-size: clamp(1.75rem, 4vw, 2.75rem);
+  line-height: 1.1;
+}
+.error .error-content p {
+  max-width: 46ch;
+  color: #c3cec1;
+  line-height: 1.6;
+}
+.error .error-links {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 0.75rem;
+  margin-top: 0.5rem;
+}
+.error .error-links a {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-height: 44px;
+  padding: 0.55rem 1.1rem;
+  border: 1px solid #769969;
+  border-radius: 5px;
+  font-weight: 600;
+}
+.error .error-links a:focus-visible {
+  outline: 2px solid #d3efbf;
+  outline-offset: 4px;
+}
+.error .error-links .error-home {
+  background: #d3efbf;
+  color: #122011;
+}
+.error .error-links .error-home:hover {
+  background: #e6f8d9;
 }
 
 * {

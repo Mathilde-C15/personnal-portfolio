@@ -1,0 +1,94 @@
+@use 'variables' as v;
+
+.error {
+    display: grid;
+    place-items: center;
+    padding-block: clamp(1rem, 5vh, 3rem);
+
+    .error-panel {
+        width: min(100%, 56rem);
+        overflow: hidden;
+        border: 1px solid rgb(177 218 150 / 24%);
+        border-radius: v.$border;
+        background: rgb(11 15 11 / 85%);
+    }
+    .error-warp {
+        position: relative;
+        isolation: isolate;
+        display: grid;
+        place-items: center;
+        min-height: 320px;
+        background: radial-gradient(ellipse at center, #29452b, #101910 76%);
+        color: #d3efbf;
+        font-size: clamp(2.5rem, 10vw, 8rem);
+        font-weight: 700;
+        text-align: center;
+
+        > .letter-glitch {
+            position: absolute;
+            inset: 0;
+            z-index: -1;
+            pointer-events: none;
+        }
+    }
+    
+    .error-content {
+        display: grid;
+        justify-items: center;
+        gap: 1rem;
+        padding: clamp(1.5rem, 5vw, 3rem);
+        border-top: 1px solid rgb(177 218 150 / 24%);
+        text-align: center;
+
+        h1 {
+            font-size: clamp(1.75rem, 4vw, 2.75rem);
+            line-height: 1.1;
+        }
+
+        p {
+            max-width: 46ch;
+            color: #c3cec1;
+            line-height: 1.6;
+        }
+    }
+    .error-links {
+        display: flex;
+        flex-wrap: wrap;
+        justify-content: center;
+        gap: 0.75rem;
+        margin-top: 0.5rem;
+
+        a {
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            min-height: 44px;
+            padding: 0.55rem 1.1rem;
+            border: 1px solid #769969;
+            border-radius: 5px;
+            font-weight: 600;
+
+            &:focus-visible {
+                outline: 2px solid #d3efbf;
+                outline-offset: 4px;
+            }
+        }
+
+        .error-home {
+            background: #d3efbf;
+            color: #122011;
+
+            &:hover {
+                background: #e6f8d9;
+            }
+        }
+
+    }
+}
+
+
+
+
+
+
+

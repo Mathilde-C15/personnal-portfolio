@@ -26,6 +26,13 @@ router.get('/', async (req, res) => {
         attributes: ['description']
     });
 
+    // formations
+    // const formations = await Formation.
+    // projects
+    // skills
+    // experiences
+    // photo
+
     const projet = await Project.findPy
 
     res.render('index', { description: description?.description});
@@ -67,6 +74,7 @@ router.get('/admin', sessionRequise, async (req, res) => {
 
 const modificationAdmin = [verifierOrigine, sessionRequise, express.json()];
 
+// route de la page admin pour les envoies de modifications de données
 router.post('/admin/utilisateurs/:id', modificationAdmin, cvForm, updateUser);
 router.post('/admin/utilisateurs/:id/description', modificationAdmin, updateDescription);
 router.post('/admin/categories', modificationAdmin, createCategorie);
