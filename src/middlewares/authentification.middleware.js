@@ -1,19 +1,30 @@
 const { randomBytes } = require('node:crypto');
+const { production, appOrigin } = require('../config/security');
 
 const dureeSession = 30 * 60 * 1000;
 const dureeTentatives = 15 * 60 * 1000;
 const sessions = new Map();
 const tentatives = new Map();
-const nomCookie = 'portfolio_session';
+const secure = production || Boolean(appOrigin?.startsWith('https://'));
+const nomCookie = secure ? '__Host-portfolio_session' : 'portfolio_session';
 const optionsCookie = {
     httpOnly: true,
-    secure: process.env.NODE_ENV === 'production',
+    secure,
     sameSite: 'strict',
     path: '/'
 };
 
+const cookieSession = new RegExp('(?:^|;\\s*)' + nomCookie + '=([a-f0-9]{64})(?=;|$)');
+
 function jetonSession(req) {
-    return /(?:^|;\s*)portfolio_session=([a-f0-9]{64})(?=;|$)/.exec(req.get('cookie') || '')?.[1];
+    return cookieSession.exec(req.get('cookie') || '')?.[1];
+}
+
+function revoquerSessions(userId, res) {
+    for (const [jeton, session] of sessions) {
+        if (session.userId === userId) sessions.delete(jeton);
+    }
+    res.clearCookie(nomCookie, optionsCookie);
 }
 
 function ouvrirSession(req, res, userId) {
@@ -42,9 +53,9 @@ function deconnexion(req, res) {
 
 function verifierOrigine(req, res, next) {
     const origine = req.get('origin');
-    const origineAttendue = process.env.APP_ORIGIN || `${req.protocol}://${req.get('host')}`;
+    const origineAttendue = appOrigin || `${req.protocol}://${req.get('host')}`;
 
-    if ((origine && origine !== origineAttendue) || req.get('sec-fetch-site') === 'cross-site') {
+    if (origine !== origineAttendue || req.get('sec-fetch-site') === 'cross-site') {
         return res.sendStatus(403);
     }
 
@@ -78,4 +89,4 @@ setInterval(() => {
     }
 }, 60_000).unref();
 
-module.exports = { ouvrirSession, sessionRequise, deconnexion, verifierOrigine, limiterTentatives };
+module.exports = { ouvrirSession, sessionRequise, deconnexion, verifierOrigine, limiterTentatives, revoquerSessions };

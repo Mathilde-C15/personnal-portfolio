@@ -16,6 +16,7 @@ const { createPhoto, updatePhoto, deletePhoto } = require('../controllers/photo.
 const { createProject, updateProject, deleteProject } = require('../controllers/project.controller');
 const { createSkill, updateSkill, deleteSkill } = require('../controllers/skill.controller');
 const { sessionRequise, deconnexion, verifierOrigine, limiterTentatives } = require('../middlewares/authentification.middleware');
+const { SkillCategory } = require('../models/skillCategory.model');
 
 const router = express.Router();
 
@@ -27,6 +28,7 @@ router.get('/', async (req, res) => {
     });
 
     const competences = await Skill.findAll({
+        include: SkillCategory,
         order: [['name', 'ASC']]
     })
 
@@ -67,7 +69,7 @@ router.post('/deconnexion', verifierOrigine, deconnexion);
 
 // Page admin
 router.get('/admin', sessionRequise, async (req, res) => {
-    const [profil, categories, formations, experiences, photos, projets, competences] = await Promise.all([
+    const [profil, categories, formations, experiences, photos, projets, competences, skillCategories] = await Promise.all([
         User.findByPk(res.locals.userId, { attributes: { exclude: ['password'] } }),
         Categorie.findAll({ order: [['name', 'ASC']] }),
         Formation.findAll({ order: [['beginningDate', 'DESC']] }),
@@ -80,17 +82,24 @@ router.get('/admin', sessionRequise, async (req, res) => {
             ],
             order: [['name', 'ASC']]
         }),
-        Skill.findAll({ order: [['name', 'ASC']] })
+        Skill.findAll({ order: [['name', 'ASC']] }),
+        SkillCategory.findAll({ order: [['name', 'ASC']] })
     ]);
 
-    return res.render('admin', { profil, categories, formations, experiences, photos, projets, competences });
+    return res.render('admin', { profil, categories, formations, experiences, photos, projets, competences, skillCategories });
 });
 
 const modificationAdmin = [verifierOrigine, sessionRequise, express.json()];
+function profilPersonnel(req, res, next) {
+    if (req.params.id !== String(res.locals.userId)) {
+        return res.sendStatus(403);
+    }
+    next();
+}
 
 // route de la page admin pour les envoies de modifications de données
-router.post('/admin/utilisateurs/:id', modificationAdmin, cvForm, updateUser);
-router.post('/admin/utilisateurs/:id/description', modificationAdmin, updateDescription);
+router.post('/admin/utilisateurs/:id', modificationAdmin, profilPersonnel, cvForm, updateUser);
+router.post('/admin/utilisateurs/:id/description', modificationAdmin, profilPersonnel, updateDescription);
 router.post('/admin/categories', modificationAdmin, createCategorie);
 router.post('/admin/categories/:id', modificationAdmin, updateCategorie);
 router.post('/admin/categories/:id/supprimer', modificationAdmin, deleteCategorie);

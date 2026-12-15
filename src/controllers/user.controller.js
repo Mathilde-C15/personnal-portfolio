@@ -1,5 +1,7 @@
 const { User } = require('../models/user.model');
 const { saveCv, discardCv } = require('../utils/cv');
+const { revoquerSessions } = require('../middlewares/authentification.middleware');
+const { compteAutorise } = require('../config/security');
 
 const bcrypt = require('bcrypt');
 const { UniqueConstraintError } = require('sequelize');
@@ -79,6 +81,10 @@ async function updateUser(req, res) {
             return res.status(400).json({ message: 'Adresse e-mail invalide.' });
         }
 
+        if (changes.email && !compteAutorise({ id: user.id, email: changes.email })) {
+            return res.status(400).json({ message: 'Cette adresse est liée à la configuration administrateur.' });
+        }
+
         if (Object.hasOwn(body, 'id_picture')) {
             const id = body.id_picture;
             const pictureId = typeof id === 'string' && /^\d+$/.test(id) ? Number(id) : id;
@@ -115,6 +121,11 @@ async function updateUser(req, res) {
 
         await user.update(changes);
         uploadedCv = undefined;
+
+        if (changes.password) {
+            revoquerSessions(user.id, res);
+            return res.redirect(303, '/connexion');
+        }
 
         const profile = Object.fromEntries(profileFields.map((field) => [field, user.get(field)]));
         return res.status(200).json(profile);

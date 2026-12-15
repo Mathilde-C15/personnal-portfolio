@@ -11,6 +11,46 @@ header {
 
 .menu-overlay { display: none; }
 
+.header-actions {
+    display: flex;
+    align-items: center;
+    gap: 0.5rem;
+}
+
+.theme-toggle {
+    display: none;
+}
+
+@media (width < 768px) {
+    .theme-toggle {
+        display: grid;
+        place-items: center;
+        width: 44px;
+        height: 44px;
+        padding: 0;
+        border: 0;
+        border-radius: 50%;
+        background: transparent;
+        color: #d3efbf;
+        cursor: pointer;
+
+        svg {
+            width: 1.25rem;
+            height: 1.25rem;
+        }
+
+        &:focus-visible {
+            outline: 2px solid currentColor;
+            outline-offset: -2px;
+        }
+    }
+
+    .theme-light {
+        .theme-toggle { color: v.$light-green; }
+        .theme-rays { display: none; }
+    }
+}
+
 
     body.menu-open { overflow: hidden; }
     .menu-toggle {

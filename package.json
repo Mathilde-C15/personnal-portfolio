@@ -5,6 +5,7 @@
   "main": "index.js",
   "scripts": {
     "start": "node src/app.js",
+    "build:skills": "esbuild src/components/circularCaroussel/Skills.jsx --bundle --jsx=automatic --minify --outfile=public/react/skills.js",
     "build:404": "esbuild ./src/components/erreur404.jsx --bundle --jsx=automatic --outfile=public/react/erreur404.js"
   },
   "keywords": [],

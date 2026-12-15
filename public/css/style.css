@@ -10,6 +10,44 @@ header {
   display: none;
 }
 
+.header-actions {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+}
+
+.theme-toggle {
+  display: none;
+}
+
+@media (width < 768px) {
+  .theme-toggle {
+    display: grid;
+    place-items: center;
+    width: 44px;
+    height: 44px;
+    padding: 0;
+    border: 0;
+    border-radius: 50%;
+    background: transparent;
+    color: #d3efbf;
+    cursor: pointer;
+  }
+  .theme-toggle svg {
+    width: 1.25rem;
+    height: 1.25rem;
+  }
+  .theme-toggle:focus-visible {
+    outline: 2px solid currentColor;
+    outline-offset: -2px;
+  }
+  .theme-light .theme-toggle {
+    color: rgb(56, 88, 34);
+  }
+  .theme-light .theme-rays {
+    display: none;
+  }
+}
 body.menu-open {
   overflow: hidden;
 }
@@ -121,6 +159,88 @@ body.menu-open .header-link {
   border: 1px solid;
   border-color: white;
   border-radius: 20px;
+}
+
+.skills-carousel {
+  --card-background: #172114;
+  --accent: #c3dfa8;
+  --tag-background: #283821;
+}
+.skills-carousel .circular-carousel {
+  height: 350px;
+}
+.skills-carousel article {
+  background-color: var(--card-background);
+  border: 1px solid var(--accent);
+  border-radius: 12px;
+  padding: 1.5em;
+  height: 100%;
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  gap: 1.5em;
+  overflow-wrap: anywhere;
+}
+.skills-carousel article h3 {
+  font-size: 1.6rem;
+}
+.skills-carousel article h3 span {
+  color: var(--accent);
+  font-size: 1rem;
+}
+.skills-carousel article ul {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.6em;
+  padding: 0;
+}
+.skills-carousel article li {
+  padding: 0.35em 0.75em;
+  background-color: var(--tag-background);
+  border-radius: 20px;
+}
+.skills-carousel .skills-controls {
+  display: flex;
+  justify-content: center;
+  align-items: center;
+}
+.skills-carousel .skills-controls button {
+  display: grid;
+  place-items: center;
+  height: 44px;
+  padding: 0 9px;
+  border: 0;
+  border-radius: 20px;
+  color: var(--accent);
+  background: transparent;
+  cursor: pointer;
+}
+.skills-carousel .skills-controls button::before {
+  content: "";
+  width: 10px;
+  height: 10px;
+  border-radius: 20px;
+  background-color: currentColor;
+  opacity: 0.5;
+}
+@media (prefers-reduced-motion: no-preference) {
+  .skills-carousel .skills-controls button::before {
+    transition: width 0.25s ease, opacity 0.25s ease;
+  }
+}
+.skills-carousel .skills-controls button:hover::before, .skills-carousel .skills-controls button:focus-visible::before {
+  opacity: 1;
+}
+.skills-carousel .skills-controls button[aria-current=true]::before {
+  width: 36px;
+  opacity: 1;
+}
+
+.theme-light .skills-carousel {
+  --card-background: rgb(249, 246, 243);
+  --accent: rgb(56, 88, 34);
+  --tag-background: #d5e0c5;
+  color: rgb(32, 32, 32);
 }
 
 main:has(> .connexion-form) {
@@ -470,6 +590,58 @@ body main {
 body a {
   text-decoration: none;
   color: white;
+}
+
+@media (width < 768px) {
+  html.theme-light {
+    color-scheme: light;
+    scrollbar-color: rgb(56, 88, 34) rgb(249, 246, 243);
+  }
+  html.theme-light body {
+    background-color: rgb(249, 246, 243);
+    color: rgb(32, 32, 32);
+    background-image: radial-gradient(ellipse at 0% 15%, rgba(157, 179, 132, 0.3), transparent 45%), radial-gradient(ellipse at 100% 65%, rgba(157, 179, 132, 0.25), transparent 40%);
+  }
+  html.theme-light body a {
+    color: inherit;
+  }
+  html.theme-light body section + section::before {
+    background: linear-gradient(to right, transparent, rgba(32, 32, 32, 0.4), transparent);
+  }
+  html.theme-light .header-link {
+    background: rgb(249, 246, 243);
+  }
+  html.theme-light .header-link a + a::before {
+    border-color: rgba(32, 32, 32, 0.35);
+  }
+  html.theme-light .header-link a:hover {
+    color: rgb(56, 88, 34);
+  }
+  html.theme-light .presentation-container .presentation-image {
+    background-color: rgb(216, 214, 213);
+  }
+  html.theme-light .presentation-container .link-bar a {
+    border-width: 2px;
+    border-color: rgba(32, 32, 32, 0.5);
+  }
+  html.theme-light .presentation-container .link-bar a:hover {
+    background-color: rgb(213, 224, 197);
+  }
+  html.theme-light .presentation-container .link-bar a[href="#contact"] {
+    background-color: rgb(56, 88, 34);
+    border-color: rgb(56, 88, 34);
+    color: white;
+  }
+  html.theme-light .connexion-form form > button[type=submit] {
+    background-color: rgb(56, 88, 34);
+  }
+  html.theme-light .admin-section,
+  html.theme-light .admin-logout button {
+    color: white;
+  }
+  html.theme-light .admin-page > .admin-note {
+    color: inherit;
+  }
 }
 
 /*# sourceMappingURL=style.css.map */

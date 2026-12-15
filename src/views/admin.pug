@@ -24,7 +24,7 @@ mixin champs(fields, element)
                     else if field.options
                         select(name=field.name required=field.required)
                             if !field.required
-                                option(value="") Aucun
+                                option(value="")= field.emptyLabel || 'Aucun'
                             each option in field.options
                                 option(value=option.id selected=value === option.id)= option.name
                     else
@@ -56,7 +56,7 @@ block content
             { label: 'Photo de profil', name: 'id_picture', options: choixPhotos, required: true }
         ];
         const sections = [
-            { titre: 'Compétences', chemin: 'competences', elements: competences, champs: [nom] },
+            { titre: 'Compétences', chemin: 'competences', elements: competences, champs: [nom, { label: 'Catégorie', name: 'id_skill_category', options: skillCategories, emptyLabel: 'Sans catégorie' }] },
             { titre: 'Projets', chemin: 'projets', elements: projets, champs: [nom, { label: 'Catégories', name: 'categories', options: categories, multiple: true }, { label: 'Compétences', name: 'skills', options: competences, multiple: true }, description] },
             { titre: 'Catégories', chemin: 'categories', elements: categories, champs: [nom] },
             { titre: 'Expériences professionnelles', chemin: 'experiences', elements: experiences, champs: [champ('Domaine', 'domain', 'text', 100), champ('Nom de l’entreprise', 'companyName', 'text', 100), debut, fin, description] },

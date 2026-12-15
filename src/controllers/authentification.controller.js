@@ -1,5 +1,6 @@
 const { User } = require('../models/user.model');
 const bcrypt = require('bcrypt');
+const { compteAutorise } = require('../config/security');
 const { ouvrirSession } = require('../middlewares/authentification.middleware');
 
 async function connexion(req, res) {
@@ -9,11 +10,7 @@ async function connexion(req, res) {
         && typeof password === 'string' && password && Buffer.byteLength(password) <= 72) {
         const user = await User.findOne({ where: { email: email.trim() } });
         const motDePasseValide = user && await bcrypt.compare(password, user.password);
-        const emailAdmin = process.env.ADMIN_EMAIL?.trim().toLowerCase();
-        const compteAutorise = emailAdmin
-            ? user?.email.toLowerCase() === emailAdmin
-            : process.env.NODE_ENV !== 'production';
-        if (user && motDePasseValide && compteAutorise) {
+        if (motDePasseValide && compteAutorise(user)) {
             ouvrirSession(req, res, user.id);
             return res.redirect(303, '/admin');
         }

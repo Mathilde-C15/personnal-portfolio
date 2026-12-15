@@ -1,6 +1,7 @@
 @use 'variables' as v;
 @use 'header';
 @use 'presentation';
+@use 'competences';
 @use 'connexion';
 @use 'footer';
 @use 'admin';
@@ -77,5 +78,73 @@ body {
     }
 }
 
+@media (width < 768px) {
+    html.theme-light {
+        color-scheme: light;
+        scrollbar-color: v.$light-green v.$light-background-color;
+
+        body {
+            background-color: v.$light-background-color;
+            color: v.$light-text-color;
+            background-image:
+                radial-gradient(
+                    ellipse at 0% 15%,
+                    rgba(157, 179, 132, 0.3),
+                    transparent 45%
+                ),
+                radial-gradient(
+                    ellipse at 100% 65%,
+                    rgba(157, 179, 132, 0.25),
+                    transparent 40%
+                );
+
+            a { color: inherit; }
+
+            section + section::before {
+                background: linear-gradient(to right, transparent, rgba(32, 32, 32, 0.4), transparent);
+            }
+        }
+
+        .header-link {
+            background: v.$light-background-color;
+
+            a + a::before { border-color: rgba(32, 32, 32, 0.35); }
+
+            a:hover { color: v.$light-green; }
+        }
+
+        .presentation-container {
+            .presentation-image {
+                background-color: rgb(216, 214, 213);
+            }
+
+            .link-bar {
+                a {
+                    border-width: 2px;
+                    border-color: rgba(32, 32, 32, 0.5);
+
+                    &:hover {
+                        background-color: rgb(213, 224, 197);
+                    }
+                }
+
+                a[href="#contact"] {
+                    background-color: v.$light-green;
+                    border-color: v.$light-green;
+                    color: v.$text-color;
+                }
+            }
+        }
+
+        .connexion-form form > button[type="submit"] {
+            background-color: v.$light-green;
+        }
+
+        .admin-section,
+        .admin-logout button { color: v.$text-color; }
+
+        .admin-page > .admin-note { color: inherit; }
+    }
+}
 
 

@@ -17,11 +17,26 @@ block content
             a(href="#contact") Me contacter
     section(class="competences-container" id="competences")
         h2 Compétences
-        ul
-            each competence in competences 
-                li= competence.name 
-            else
-                li Aucune compétence n'a été trouvé.
+        if competences.length
+            -
+                const groupes = new Map();
+                for (const competence of competences) {
+                    const categorie = competence.SkillCategory;
+                    const id = categorie ? categorie.id : Infinity;
+                    if (!groupes.has(id)) groupes.set(id, { titre: categorie ? categorie.name : 'Sans catégorie', noms: [] });
+                    groupes.get(id).noms.push(competence.name);
+                }
+            .skills-carousel
+                each id in [...groupes.keys()].sort((a, b) => a - b)
+                    article
+                        h3= groupes.get(id).titre
+                        ul
+                            each nom in groupes.get(id).noms
+                                li= nom
+            link(rel="stylesheet" href="/react/skills.css")
+            script(src="/react/skills.js" defer)
+        else
+            p Aucune compétence n'a été trouvée.
     section(class="projects-container" id="projets")
         h2 Projets
         ul 
