@@ -36,7 +36,13 @@ router.get('/', async (req, res) => {
         order: [['beginningDate', 'DESC']]
     });
 
-    const projects = await Project.findAll({});
+    const projects = await Project.findAll({
+        include: [
+            { association: 'photo', attributes: ['image_path', 'alt'] },
+            { association: 'skills', attributes: ['name'], through: { attributes: [] } }
+        ],
+        order: [['id', 'DESC'], ['skills', 'name', 'ASC']]
+    });
 
     const experiences = await Experience.findAll({
         order: [['beginningDate', 'Desc']]

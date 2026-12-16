@@ -234,8 +234,10 @@ const CircularCarousel = ({
     const pitch = (along + gap) * layout.spread;
     const chord = pitch / (2 * Math.sin(Math.PI / n));
     const arc = (n * pitch) / (2 * Math.PI);
+    // Keep the skills ring at the same radius when flattening the cards.
+    if (shape === 'cylinder') return Math.max(arc, along * 0.6);
     return Math.max(chord + (arc - chord) * curveValue, along * 0.6);
-  }, [count, along, gap, curveValue, layout.spread]);
+  }, [count, along, gap, curveValue, layout.spread, shape]);
 
   const tiles = useMemo(() => {
     const total = curveValue > 0.001 ? TILES : 1;
@@ -415,7 +417,14 @@ const CircularCarousel = ({
       let maxX = -Infinity;
       let minY = Infinity;
       let maxY = -Infinity;
-      if (s.layout.inward) {
+      if (shape === 'cylinder' && curveValue === 0 && s.tilt === 0) {
+        // Fit the ring and the front card, allowing the outer corners to pass out of view.
+        const projectedRadius = s.radius / Math.sqrt(1 + 2 * s.radius / P);
+        maxX = Math.max(projectedRadius, s.cardW / 2);
+        minX = -maxX;
+        maxY = s.cardH / 2;
+        minY = -maxY;
+      } else if (s.layout.inward) {
         minX = -width / 2;
         maxX = width / 2;
         minY = -s.cardH / 2;
@@ -505,10 +514,11 @@ const CircularCarousel = ({
         state.velocity = state.drag ? state.velocity : 0;
       } else if (state.target !== null) {
         let remaining = dt;
-        const damping = 2 * Math.sqrt(SPRING);
+        const spring = s.snap && !s.momentum ? 400 : SPRING;
+        const damping = 2 * Math.sqrt(spring);
         while (remaining > 0) {
           const h = Math.min(remaining, 1 / 240);
-          const accel = SPRING * (state.target - state.angle) - damping * state.velocity;
+          const accel = spring * (state.target - state.angle) - damping * state.velocity;
           state.velocity += accel * h;
           state.angle += state.velocity * h;
           remaining -= h;
@@ -524,7 +534,8 @@ const CircularCarousel = ({
         state.velocity += (cruise - state.velocity) * (1 - Math.exp(-dt / tau));
         state.angle += state.velocity * dt;
         if (cruise === 0 && s.snap && Math.abs(state.velocity) < SETTLE_SPEED) {
-          state.target = nearest(state.angle);
+          const center = nearest(state.angle);
+          if (state.angle !== center) state.target = center;
         }
         busy = busy || cruise !== 0 || Math.abs(state.velocity) > 0.01 || state.target !== null;
       }
@@ -657,6 +668,22 @@ const CircularCarousel = ({
       const delta = Math.abs(event.deltaX) > Math.abs(event.deltaY) ? event.deltaX : 0;
       if (!delta) return;
       event.preventDefault();
+      if (s.snap && !s.momentum) {
+        // Group the trailing events from a single trackpad swipe.
+        const direction = Math.sign(delta);
+        const renewed = state.wheelSlowing && Math.abs(delta) >= 8 && Math.abs(delta) > Math.abs(state.lastDelta) * 2;
+        if (!state.drag && (!state.wheelTimer || direction !== Math.sign(state.lastDelta) || renewed)) {
+          state.wheelSlowing = false;
+          state.velocity = 0;
+          stepBy(direction);
+        } else if (Math.abs(delta) < Math.abs(state.lastDelta)) {
+          state.wheelSlowing = true;
+        }
+        state.lastDelta = delta;
+        clearTimeout(state.wheelTimer);
+        state.wheelTimer = setTimeout(() => { state.wheelTimer = null; }, 90);
+        return;
+      }
       const perPixel = 180 / (Math.PI * s.radius * state.fit);
       state.target = null;
       state.angle -= delta * perPixel * (s.layout.inward ? -1 : 1);
@@ -689,7 +716,7 @@ const CircularCarousel = ({
   useLayoutEffect(() => {
     measureRef.current();
     wakeRef.current();
-  }, [radius, cardW, cardH, tiltValue, perspective, preset, captions, count]);
+  }, [radius, cardW, cardH, tiltValue, perspective, preset, captions, count, curveValue]);
 
   useEffect(() => {
     wakeRef.current();
@@ -758,6 +785,9 @@ const CircularCarousel = ({
       }
       press.moved = true;
       press.origin = delta;
+      // Continue from the requested card even while the previous swipe is settling.
+      press.center = state.target ?? Math.round(state.angle / s.step) * s.step;
+      press.angle = state.angle;
       state.drag = true;
       state.target = null;
       state.velocity = 0;
@@ -767,6 +797,12 @@ const CircularCarousel = ({
       } catch {}
     }
     const perPixel = 180 / (Math.PI * s.radius * state.fit);
+    if (s.snap && !s.momentum) {
+      press.distance = delta * (s.layout.inward ? -1 : 1);
+      state.angle = press.angle + clamp(press.distance * perPixel, -s.step, s.step);
+      wakeRef.current();
+      return;
+    }
     state.angle = press.angle + (delta - press.origin) * perPixel * (s.layout.inward ? -1 : 1);
     const now = performance.now();
     press.samples.push({ time: now, angle: state.angle });
@@ -784,6 +820,14 @@ const CircularCarousel = ({
     setDragging(false);
     state.suppressClick = true;
     const s = settingsRef.current;
+    if (s.snap && !s.momentum) {
+      const direction = event.type === 'pointercancel' || Math.abs(press.distance) < 12
+        ? 0 : Math.sign(press.distance);
+      state.velocity = 0;
+      state.target = press.center + direction * s.step;
+      wakeRef.current();
+      return;
+    }
     const first = press.samples[0];
     const last = press.samples[press.samples.length - 1];
     const span = (last.time - first.time) / 1000;

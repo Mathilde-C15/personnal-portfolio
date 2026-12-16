@@ -2,6 +2,7 @@ const { DataTypes, Model } = require('sequelize');
 const { sequelize } = require('../config/sequelize');
 const { Categorie } = require('./categorie.model');
 const { Skill } = require('./skill.model');
+const { Photo } = require('./photo.model');
 
 class Project extends Model {}
 
@@ -29,16 +30,23 @@ Project.init(
     }
 );
 
+Project.hasOne(Photo, {
+    as: 'photo',
+    foreignKey: 'id_project'
+});
+
 Project.belongsToMany(Categorie, {
     as: 'categories',
-    through: { model: 'category_project', timestamps: false },
+    through: 'category_project',
+    timestamps: false,
     foreignKey: 'id_project',
     otherKey: 'id_category'
 });
 
 Project.belongsToMany(Skill, {
     as: 'skills',
-    through: { model: 'skill_project', timestamps: false },
+    through: 'skill_project',
+    timestamps: false,
     foreignKey: 'id_project',
     otherKey: 'id_skill'
 });

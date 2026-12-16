@@ -1,0 +1,32 @@
+.photo-gallery
+    .photo-actions
+        button(type="button" aria-controls="photo-add") + Ajouter une photo
+        if photos.length
+            button.photo-delete(type="button" disabled) Supprimer la sélection
+    p.admin-note(role="status")
+    dialog#photo-add(aria-label="Ajouter une photo")
+        form(method="dialog")
+            button(aria-label="Fermer") ×
+        h2 Ajouter une photo
+        +formulaire('/admin/photos', [image, ...rubrique.champs.slice(1)], {}, false, true)
+    if photos.length
+        .photo-grid
+            each photo in photos
+                - const projet = projets.find(item => item.id === photo.id_project)
+                - const profilActif = profil && profil.id_picture === photo.id
+                - const unique = projet && photos.filter(item => item.id_project === projet.id).length === 1
+                - const titre = projet ? projet.name : 'Photo ' + photo.id
+                .photo-item
+                    label
+                        img(src=photo.image_path alt=photo.alt || '' loading="lazy")
+                        input(type="checkbox" value=photo.id aria-label="Sélectionner " + titre data-protection=profilActif ? 'profil' : unique ? 'projet' : undefined)
+                        if projet
+                            span= projet.name
+                    button(type="button" aria-controls="photo-edit-" + photo.id) Modifier
+                    dialog(id="photo-edit-" + photo.id aria-label="Modifier " + titre)
+                        form(method="dialog")
+                            button(aria-label="Fermer") ×
+                        h2 Modifier la photo
+                        +formulaire('/admin/photos/' + photo.id, rubrique.champs, photo)
+    else
+        p.admin-note Aucune photo enregistrée.

@@ -32,11 +32,13 @@ if (items.length > 1) {
                 speed={0}
                 autoplay="off"
                 gap={width * 0.75}
+                curve={0}
                 perspective={width * 2}
                 pauseOnHover={false}
-                snap={false}
+                snap={true}
+                stretch={0}
                 parallax={0}
-                tilt={-1}
+                tilt={0}
                 momentum={0}
                 cardWidth={width}
                 aspectRatio={width / 320}

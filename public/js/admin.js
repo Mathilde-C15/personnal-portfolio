@@ -69,7 +69,7 @@ for (const form of document.querySelectorAll('.admin-form')) {
                 return;
             }
 
-            if (form.dataset.create || form.dataset.delete || values.image?.size) {
+            if (form.dataset.create || form.dataset.delete || values.image?.size || form.closest('.photo-gallery')) {
                 const section = form.closest('.admin-section');
                 window.history.replaceState(null, '', '#' + section.id);
                 window.location.reload();
@@ -96,6 +96,69 @@ for (const form of document.querySelectorAll('.admin-form')) {
             status.textContent = 'Impossible de joindre le serveur.';
         } finally {
             button.disabled = false;
+        }
+    });
+}
+
+const gallery = document.querySelector('.photo-gallery');
+for (const button of gallery.querySelectorAll('button[aria-controls]')) {
+    button.addEventListener('click', () => document.getElementById(button.getAttribute('aria-controls')).showModal());
+}
+
+const deletePhotos = gallery.querySelector('.photo-delete');
+if (deletePhotos) {
+    const status = gallery.querySelector('[role="status"]');
+    const selected = () => [...gallery.querySelectorAll('input[type="checkbox"]:checked:not([data-protection])')];
+    const selectionInfo = () => {
+        const protectedCount = gallery.querySelectorAll('input[data-protection]:checked').length;
+        const count = selected().length + protectedCount;
+        status.textContent = count ? 'Sélection : ' + count : '';
+        if (protectedCount) {
+            status.textContent += ' · ' + protectedCount + ' protégée(s) exclue(s) de la suppression (profil ou unique photo du projet).';
+        }
+    };
+    const refreshSelection = () => {
+        const count = selected().length;
+        deletePhotos.disabled = !count;
+        deletePhotos.textContent = count ? 'Supprimer (' + count + ')' : 'Supprimer la sélection';
+    };
+
+    gallery.addEventListener('change', () => {
+        refreshSelection();
+        selectionInfo();
+    });
+    refreshSelection();
+
+    deletePhotos.addEventListener('click', async () => {
+        const selection = selected();
+        if (!selection.length || !window.confirm('Supprimer les photos sélectionnées non protégées (' + selection.length + ') ?')) return;
+
+        gallery.inert = true;
+        status.textContent = 'Suppression en cours…';
+        let removed = 0;
+        try {
+            for (const input of selection) {
+                const response = await fetch('/admin/photos/' + input.value + '/supprimer', { method: 'POST' });
+                if (response.redirected) {
+                    window.location.assign(response.url);
+                    return;
+                }
+                const result = await response.json();
+                if (!response.ok) throw new Error(result.message || 'Suppression impossible.');
+                input.closest('.photo-item').remove();
+                document.querySelector('select[name="id_picture"] option[value="' + input.value + '"]')?.remove();
+                removed++;
+            }
+            window.history.replaceState(null, '', '#rubrique-photos');
+            window.location.reload();
+        } catch (error) {
+            status.textContent = removed + ' / ' + selection.length + ' supprimée(s). ' + error.message;
+            const counter = gallery.closest('.admin-section').querySelector('.admin-count');
+            counter.textContent = gallery.querySelectorAll('.photo-item').length;
+            counter.setAttribute('aria-label', counter.textContent + ' photos');
+        } finally {
+            gallery.inert = false;
+            refreshSelection();
         }
     });
 }

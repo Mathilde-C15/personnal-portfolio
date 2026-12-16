@@ -1,0 +1,274 @@
+@use 'variables' as v;
+
+body:has(.project-detail[open], .project-image[open]) {
+    overflow: hidden;
+}
+
+.projects-container {
+    > h2 {
+        padding-bottom: 1em;
+    }
+
+    --project-accent: #a8df82;
+    --project-background: #{v.$dark-background-color};
+    --project-border: rgba(255, 255, 255, 0.48);
+
+    .projects-list {
+        position: relative;
+        display: grid;
+        grid-template-columns: repeat(auto-fit, minmax(min(100%, 22rem), 1fr));
+        gap: 1em;
+    }
+
+    .project-card,
+    .project-detail {
+        border: 1px solid var(--project-border);
+        border-radius: v.$border;
+        overflow-wrap: anywhere;
+        min-width: 0;
+
+        img {
+            display: block;
+            width: 100%;
+            border-radius: v.$border;
+        }
+
+        .project-zoom {
+            position: relative;
+            display: block;
+            width: 100%;
+            padding: 0;
+            border: 0;
+            background: transparent;
+            cursor: zoom-in;
+
+            span {
+                position: absolute;
+                right: 0.75rem;
+                bottom: 0.75rem;
+                padding: 0.4rem 0.8rem;
+                border: 1px solid rgba(255, 255, 255, 0.6);
+                border-radius: v.$border;
+                background: rgba(0, 0, 0, 0.8);
+                color: white;
+                font: 0.85rem v.$fonts;
+            }
+
+            &:focus-visible {
+                outline: 2px solid var(--project-accent);
+                outline-offset: -3px;
+            }
+        }
+
+        button:not(.project-zoom) {
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            min-height: 44px;
+            border: 1px solid var(--project-border);
+            border-radius: 2rem;
+            background: var(--project-background);
+            color: inherit;
+            font: inherit;
+            cursor: pointer;
+
+            &:hover,
+            &:focus-visible {
+                border-color: var(--project-accent);
+                color: var(--project-accent);
+            }
+        }
+    }
+
+    .project-card {
+        position: relative;
+        overflow: hidden;
+
+        img {
+            height: clamp(7rem, 26vw, 14rem);
+            object-fit: cover;
+        }
+
+        .project-open {
+            position: absolute;
+            top: 0.65rem;
+            right: 0.65rem;
+            padding: 0 0.85rem;
+            font-size: 0.85rem;
+            gap: 0.45rem;
+
+            span {
+                font-size: 1.25rem;
+            }
+        }
+
+        &:not(:has(img)) .project-open {
+            position: static;
+            margin: 0 1rem 1rem auto;
+        }
+    }
+
+    .project-content {
+        padding: 0.8rem 1rem 1rem;
+
+        ul {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 0.4rem;
+            padding: 0;
+            margin-top: 0.55rem;
+        }
+
+        li {
+            border: 1px solid var(--project-border);
+            border-radius: v.$border;
+            font-size: 0.8rem;
+            padding: 0.2rem 0.75rem;
+        }
+    }
+
+    .project-detail {
+        margin: auto;
+        padding: 0;
+        width: min(96vw, 52rem);
+        max-width: 100vw;
+        max-height: 90dvh;
+        background: var(--project-background);
+        color: inherit;
+        overscroll-behavior: contain;
+
+        &::backdrop {
+            background: rgba(0, 0, 0, 0.78);
+        }
+
+        form {
+            position: sticky;
+            z-index: 1;
+            top: 0.6rem;
+            height: 0;
+        }
+
+        form button {
+            width: 44px;
+            font-size: 1.6rem;
+            margin-left: auto;
+            margin-right: 0.6rem;
+        }
+
+        img {
+            max-height: 52dvh;
+            object-fit: contain;
+        }
+
+        h3 {
+            padding-right: 3rem;
+            font-size: 1.5rem;
+        }
+
+        p {
+            padding: 0 1rem 1.5rem;
+            line-height: 1.55;
+            white-space: pre-line;
+        }
+    }
+
+    .project-image {
+        width: 100%;
+        height: 100dvh;
+        max-width: none;
+        max-height: none;
+        padding: 0;
+        border: 0;
+        background: transparent;
+
+        &::backdrop {
+            background: rgba(0, 0, 0, 0.94);
+        }
+
+        img {
+            display: block;
+            width: 100%;
+            height: 100%;
+            object-fit: contain;
+            cursor: zoom-out;
+        }
+
+        button {
+            position: absolute;
+            top: max(1rem, env(safe-area-inset-top));
+            right: max(1rem, env(safe-area-inset-right));
+            width: 44px;
+            height: 44px;
+            border: 1px solid currentColor;
+            border-radius: 50%;
+            background: rgba(0, 0, 0, 0.8);
+            color: white;
+            font-size: 1.6rem;
+            cursor: pointer;
+        }
+    }
+
+    .projects-controls {
+        display: none;
+    }
+}
+
+@media (width < 768px) {
+    .theme-light .projects-container {
+        --project-accent: #{v.$light-green};
+        --project-background: #{v.$light-background-color};
+        --project-border: rgba(32, 32, 32, 0.48);
+    }
+
+    .projects-container {
+        .projects-list:has([inert]) {
+            grid-template-columns: 100%;
+            overflow: hidden;
+            touch-action: pan-y pinch-zoom;
+            user-select: none;
+
+            .project-card {
+                grid-area: 1 / 1;
+
+                &[inert] {
+                    visibility: hidden;
+                }
+
+                img {
+                    pointer-events: none;
+                }
+            }
+        }
+
+        .projects-controls {
+            display: flex;
+            justify-content: center;
+            flex-wrap: wrap;
+
+            button {
+                display: grid;
+                place-items: center;
+                width: 28px;
+                height: 44px;
+                padding: 0;
+                border: 0;
+                background: transparent;
+                color: inherit;
+                cursor: pointer;
+
+                &::before {
+                    content: '';
+                    width: 8px;
+                    height: 8px;
+                    border: 1px solid;
+                    border-radius: 50%;
+                }
+
+                &[aria-current="true"]::before {
+                    color: var(--project-accent);
+                    background: currentColor;
+                }
+            }
+        }
+    }
+}

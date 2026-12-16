@@ -39,12 +39,10 @@ block content
             p Aucune compétence n'a été trouvée.
     section(class="projects-container" id="projets")
         h2 Projets
-        ul 
-            each project in projects 
-                li= project.name 
-                li= project.description
-            else 
-                li Aucun projet n'a été trouvé.
+        if projects.length
+            include partials/projects
+        else
+            p Aucun projet n'a été trouvé.
     section(class="experiences-pro-container")
         h2 Expériences professionnelles
         ul  

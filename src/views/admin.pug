@@ -84,7 +84,9 @@ block content
                     span= rubrique.titre
                     span.admin-count(aria-label=rubrique.elements.length + ' éléments')= rubrique.elements.length
                 .admin-section-content
-                    if rubrique.elements.length
+                    if rubrique.chemin === 'photos'
+                        include partials/adminPhotos
+                    else if rubrique.elements.length
                         each element in rubrique.elements
                             details.admin-entry
                                 summary= element.name || element.companyName || element.alt || element.image_path
@@ -100,7 +102,8 @@ block content
                                     p.admin-note(role="status")
                     else
                         p.admin-note Aucun élément enregistré.
-                    details.admin-entry
-                        summary Ajouter un élément
-                        - const creationChamps = rubrique.chemin === 'photos' ? [image, ...rubrique.champs.slice(1)] : rubrique.chemin === 'projets' ? [...rubrique.champs, image] : rubrique.champs
-                        +formulaire('/admin/' + rubrique.chemin, creationChamps, {}, false, true)
+                    if rubrique.chemin !== 'photos'
+                        details.admin-entry
+                            summary Ajouter un élément
+                            - const creationChamps = rubrique.chemin === 'projets' ? [...rubrique.champs, image] : rubrique.champs
+                            +formulaire('/admin/' + rubrique.chemin, creationChamps, {}, false, true)

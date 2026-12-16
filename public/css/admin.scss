@@ -40,6 +40,131 @@
         background-color: #472824;
     }
 
+    .photo-gallery {
+        .photo-actions,
+        .photo-grid {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 0.8rem;
+            margin-bottom: 1rem;
+        }
+
+        button {
+            padding: 0.6rem 0.8rem;
+            background: #24371b;
+            color: inherit;
+            border: 1px solid #596653;
+            border-radius: 0.6rem;
+            font: inherit;
+            cursor: pointer;
+
+            &:disabled {
+                opacity: 0.55;
+                cursor: default;
+            }
+
+            &:enabled:hover {
+                border-color: #a7cf86;
+            }
+        }
+
+        .photo-delete {
+            background: #472824;
+            border-color: #b46a66;
+        }
+
+        .photo-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(min(100%, 5.75rem), 1fr));
+            gap: 0.5rem;
+        }
+
+        .photo-item {
+            display: flex;
+            flex-direction: column;
+            gap: 0.5rem;
+            min-width: 0;
+            padding: 0.4rem;
+            border: 1px solid #495743;
+            border-radius: 0.8rem;
+            overflow-wrap: anywhere;
+
+            &:has(:checked) {
+                border-color: #a7cf86;
+                background: #24371b;
+            }
+
+            > label {
+                position: relative;
+                cursor: pointer;
+                font-size: 0.8rem;
+            }
+
+            img {
+                display: block;
+                width: 100%;
+                aspect-ratio: 1;
+                object-fit: cover;
+                border-radius: 0.5rem;
+                margin-bottom: 0.4rem;
+            }
+
+            input[type="checkbox"] {
+                position: absolute;
+                top: 0.25rem;
+                left: 0.25rem;
+                appearance: none;
+                width: 1.5rem;
+                height: 1.5rem;
+                border: 2px solid white;
+                border-radius: 50%;
+                background: rgba(0, 0, 0, 0.6);
+                cursor: pointer;
+                display: grid;
+                place-items: center;
+
+                &:checked {
+                    background: #a7cf86;
+                    color: #15210d;
+
+                    &::after {
+                        content: '✓';
+                        font-weight: bold;
+                    }
+                }
+            }
+
+            > button {
+                margin-top: auto;
+                background: transparent;
+                font-size: 0.8rem;
+                padding: 0.4rem;
+            }
+        }
+
+        dialog {
+            margin: auto;
+            width: min(94vw, 32rem);
+            padding: 1.2rem;
+            background: v.$dark-background-color;
+            color: v.$text-color;
+            border: 1px solid #596653;
+            border-radius: 1rem;
+
+            &::backdrop {
+                background: rgba(0, 0, 0, 0.75);
+            }
+
+            form[method="dialog"] {
+                float: right;
+            }
+
+            h2 {
+                margin-bottom: 1.5rem;
+            }
+        }
+    }
+
     .admin-choices {
         min-width: 0;
         padding: 0.625rem;
