@@ -23,8 +23,8 @@ const router = express.Router();
 // Page d'accueil
 router.get('/', async (req, res) => {
 
-    const description = await User.findByPk(7, {
-        attributes: ['description']
+    const profil = await User.findByPk(7, {
+        attributes: ['description', 'email', 'phone']
     });
 
     const competences = await Skill.findAll({
@@ -52,7 +52,9 @@ router.get('/', async (req, res) => {
     // const projet = await Project.findPy
 
     res.render('index', { 
-        description: description?.description,
+        description: profil?.description,
+        contactEmail: profil?.email.trim(),
+        contactPhone: profil?.phone.trim(),
         competences,
         projects,
         experiences,

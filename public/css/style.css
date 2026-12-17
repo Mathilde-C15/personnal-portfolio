@@ -43,7 +43,7 @@ header {
     outline-offset: -2px;
   }
   .theme-light .theme-toggle {
-    color: rgb(56, 88, 34);
+    color: rgb(30, 111, 40);
   }
   .theme-light .theme-rays {
     display: none;
@@ -239,7 +239,7 @@ body.menu-open .header-link {
 
 .theme-light .skills-carousel {
   --card-background: rgb(249, 246, 243);
-  --accent: rgb(56, 88, 34);
+  --accent: rgb(30, 111, 40);
   --tag-background: #d5e0c5;
   color: rgb(32, 32, 32);
 }
@@ -436,7 +436,7 @@ body:has(.project-detail[open], .project-image[open]) {
 
 @media (width < 768px) {
   .theme-light .projects-container {
-    --project-accent: rgb(56, 88, 34);
+    --project-accent: rgb(30, 111, 40);
     --project-background: rgb(249, 246, 243);
     --project-border: rgba(32, 32, 32, 0.48);
   }
@@ -483,6 +483,295 @@ body:has(.project-detail[open], .project-image[open]) {
     background: currentColor;
   }
 }
+.experiences-pro-container {
+  --experience-accent: #a8df82;
+}
+.experiences-pro-container h2 {
+  margin-bottom: 1em;
+  text-wrap: balance;
+}
+@media (width < 768px) {
+  .theme-light .experiences-pro-container {
+    --experience-accent: rgb(30, 111, 40);
+  }
+}
+
+.experience-timeline {
+  padding: 0;
+  max-width: 64rem;
+  margin-inline: auto;
+  overflow-wrap: anywhere;
+}
+.experience-timeline > li {
+  position: relative;
+  padding-left: 1.65rem;
+}
+.experience-timeline > li::before {
+  content: "";
+  position: absolute;
+  left: 0.125rem;
+  top: 0.5rem;
+  width: 0.625rem;
+  height: 0.625rem;
+  border-radius: 50%;
+  background: var(--experience-accent);
+  box-shadow: 0 0 0 0.25rem color-mix(in srgb, var(--experience-accent) 15%, transparent);
+}
+.experience-timeline > li:not(:last-child) {
+  padding-bottom: 2rem;
+}
+.experience-timeline > li:not(:last-child)::after {
+  content: "";
+  position: absolute;
+  left: 0.4375rem;
+  top: 1.125rem;
+  bottom: -0.5rem;
+  width: 1px;
+  background: var(--experience-accent);
+  opacity: 0.45;
+}
+.experience-timeline article {
+  display: flow-root;
+}
+.experience-timeline .experience-period {
+  width: fit-content;
+  margin-bottom: 0.75rem;
+  padding: 0.3rem 0.75rem;
+  border-radius: 2rem;
+  color: var(--experience-accent);
+  background: color-mix(in srgb, currentColor 10%, transparent);
+  font-size: 0.875rem;
+  font-weight: 600;
+}
+@media (width >= 768px) {
+  .experience-timeline .experience-period {
+    float: right;
+    margin-left: 1rem;
+  }
+}
+.experience-timeline .experience-company {
+  color: var(--experience-accent);
+  margin-top: 0.2rem;
+  font-weight: 500;
+}
+.experience-timeline .experience-description {
+  clear: both;
+  margin-top: 0.85rem;
+  max-width: 65ch;
+  line-height: 1.6;
+  text-wrap: pretty;
+}
+.experience-timeline .experience-description > * + * {
+  margin-top: 0.65rem;
+}
+.experience-timeline .experience-description ul {
+  display: grid;
+  gap: 0.4rem;
+  padding-left: 1.2rem;
+  font-size: 0.95rem;
+}
+.experience-timeline .experience-description li {
+  list-style: disc;
+  padding-left: 0.2rem;
+}
+.experience-timeline .experience-description li::marker {
+  color: var(--experience-accent);
+}
+
+.formations-container {
+  --formation-accent: #a8df82;
+}
+@media (width < 768px) {
+  .theme-light .formations-container {
+    --formation-accent: rgb(30, 111, 40);
+  }
+}
+.formations-container h2 {
+  margin-bottom: 1em;
+}
+
+.formation-timeline {
+  --line: color-mix(in srgb, currentColor 35%, transparent);
+  max-width: 64rem;
+  margin-inline: auto;
+  padding-left: 0.4rem;
+}
+.formation-timeline > li {
+  position: relative;
+  display: grid;
+  grid-template-columns: clamp(8rem, 22vw, 13rem) minmax(0, 1fr);
+  align-items: start;
+  --marker-y: 1.75rem;
+  margin-left: 1.75rem;
+  padding-block: 1rem;
+  overflow-wrap: anywhere;
+}
+.formation-timeline > li::before, .formation-timeline > li::after {
+  content: "";
+  position: absolute;
+  left: -1.75rem;
+  transform: translateX(-50%);
+}
+.formation-timeline > li::before {
+  top: 0;
+  bottom: 0;
+  width: 2px;
+  background: var(--line);
+}
+.formation-timeline > li:first-child::before {
+  top: var(--marker-y);
+}
+.formation-timeline > li:last-child:not(:only-child)::before {
+  bottom: calc(100% - var(--marker-y));
+}
+.formation-timeline > li::after {
+  top: var(--marker-y);
+  transform: translate(-50%, -50%);
+  width: 0.625rem;
+  height: 0.625rem;
+  border-radius: 50%;
+  background: var(--formation-accent);
+  box-shadow: 0 0 0 0.25rem color-mix(in srgb, var(--formation-accent) 15%, transparent);
+}
+.formation-timeline > li + li {
+  border-top: 1px solid var(--line);
+}
+.formation-timeline .formation-years {
+  line-height: 1.5rem;
+  font-weight: 500;
+  font-variant-numeric: tabular-nums;
+}
+.formation-timeline .formation-details {
+  padding-left: 1.25rem;
+  border-left: 1px solid var(--line);
+  line-height: 1.5;
+}
+.formation-timeline .formation-description {
+  margin-top: 0.3rem;
+  font-size: 0.95rem;
+  white-space: pre-line;
+  opacity: 0.85;
+}
+@media (width < 540px) {
+  .formation-timeline > li {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 0.4rem;
+  }
+  .formation-timeline .formation-details {
+    padding-left: 0;
+    border: 0;
+  }
+}
+
+.contact-container {
+  --contact-accent: #a8df82;
+  --contact-ink: rgb(11, 15, 11);
+}
+@media (width < 768px) {
+  .theme-light .contact-container {
+    --contact-accent: rgb(30, 111, 40);
+    --contact-ink: white;
+  }
+}
+.contact-container form {
+  max-width: 64rem;
+  margin: 1.5rem auto 0;
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 1.25rem;
+}
+.contact-container .contact-wide {
+  grid-column: 1/-1;
+}
+.contact-container .contact-field {
+  display: grid;
+  gap: 0.5rem;
+  min-width: 0;
+}
+.contact-container .contact-field:focus-within label {
+  color: var(--contact-accent);
+}
+.contact-container label {
+  font-weight: 500;
+}
+.contact-container input, .contact-container textarea {
+  width: 100%;
+  min-width: 0;
+  padding: 0.9rem 1rem;
+  font: inherit;
+  color: inherit;
+  background: color-mix(in srgb, currentColor 4%, transparent);
+  border: 1px solid color-mix(in srgb, currentColor 42%, transparent);
+  border-radius: 20px;
+  caret-color: var(--contact-accent);
+}
+.contact-container input::placeholder, .contact-container textarea::placeholder {
+  color: color-mix(in srgb, currentColor 65%, transparent);
+}
+.contact-container input:focus, .contact-container textarea:focus {
+  border-color: var(--contact-accent);
+  outline: 3px solid color-mix(in srgb, var(--contact-accent) 22%, transparent);
+}
+.contact-container textarea {
+  line-height: 1.5;
+  resize: vertical;
+  min-height: 8rem;
+}
+.contact-container .contact-actions {
+  display: flex;
+  align-items: center;
+  gap: 1rem;
+  flex-wrap: wrap;
+}
+.contact-container .contact-actions a {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.65rem;
+  min-height: 48px;
+  padding: 0.7rem 1rem;
+  border: 1px solid var(--contact-accent);
+  border-radius: 2rem;
+  color: inherit;
+  overflow-wrap: anywhere;
+}
+.contact-container .contact-actions a i {
+  color: var(--contact-accent);
+}
+.contact-container .contact-actions a:hover, .contact-container .contact-actions a:focus-visible {
+  background: color-mix(in srgb, var(--contact-accent) 15%, transparent);
+}
+.contact-container button {
+  margin-left: auto;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.75rem;
+  padding: 0.8rem 1.4rem;
+  border: 0;
+  border-radius: 2rem;
+  font: inherit;
+  font-weight: 600;
+  background: var(--contact-accent);
+  color: var(--contact-ink);
+}
+.contact-container button span {
+  font-size: 1.2rem;
+}
+.contact-container button:disabled {
+  opacity: 0.65;
+  cursor: not-allowed;
+}
+@media (width < 540px) {
+  .contact-container form {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 1rem;
+  }
+  .contact-container .contact-actions a, .contact-container button {
+    width: 100%;
+  }
+}
+
 main:has(> .connexion-form) {
   display: flex;
   flex-direction: column;
@@ -566,6 +855,7 @@ main:has(> .connexion-form) {
 }
 
 footer {
+  padding-block: 2rem;
   text-align: center;
 }
 
@@ -940,12 +1230,12 @@ body a {
 @media (width < 768px) {
   html.theme-light {
     color-scheme: light;
-    scrollbar-color: rgb(56, 88, 34) rgb(249, 246, 243);
+    scrollbar-color: rgb(30, 111, 40) rgb(249, 246, 243);
   }
   html.theme-light body {
     background-color: rgb(249, 246, 243);
     color: rgb(32, 32, 32);
-    background-image: radial-gradient(ellipse at 0% 15%, rgba(157, 179, 132, 0.3), transparent 45%), radial-gradient(ellipse at 100% 65%, rgba(157, 179, 132, 0.25), transparent 40%);
+    background-image: radial-gradient(ellipse at 0% 15%, rgba(114, 181, 87, 0.42), transparent 45%), radial-gradient(ellipse at 100% 65%, rgba(114, 181, 87, 0.36), transparent 40%);
   }
   html.theme-light body a {
     color: inherit;
@@ -960,7 +1250,7 @@ body a {
     border-color: rgba(32, 32, 32, 0.35);
   }
   html.theme-light .header-link a:hover {
-    color: rgb(56, 88, 34);
+    color: rgb(30, 111, 40);
   }
   html.theme-light .presentation-container .presentation-image {
     background-color: rgb(216, 214, 213);
@@ -970,15 +1260,15 @@ body a {
     border-color: rgba(32, 32, 32, 0.5);
   }
   html.theme-light .presentation-container .link-bar a:hover {
-    background-color: rgb(213, 224, 197);
+    background-color: rgb(192, 228, 176);
   }
   html.theme-light .presentation-container .link-bar a[href="#contact"] {
-    background-color: rgb(56, 88, 34);
-    border-color: rgb(56, 88, 34);
+    background-color: rgb(30, 111, 40);
+    border-color: rgb(30, 111, 40);
     color: white;
   }
   html.theme-light .connexion-form form > button[type=submit] {
-    background-color: rgb(56, 88, 34);
+    background-color: rgb(30, 111, 40);
   }
   html.theme-light .admin-section,
   html.theme-light .admin-logout button {

@@ -1,0 +1,109 @@
+@use 'variables' as v;
+
+.experiences-pro-container {
+    --experience-accent: #a8df82;
+
+    h2 {
+        margin-bottom: 1em;
+        text-wrap: balance;
+    }
+
+    @media (width < 768px) {
+        .theme-light & {
+            --experience-accent: #{v.$light-green};
+        }
+    }
+}
+
+.experience-timeline {
+    padding: 0;
+    max-width: 64rem;
+    margin-inline: auto;
+    overflow-wrap: anywhere;
+
+    > li {
+        position: relative;
+        padding-left: 1.65rem;
+
+        &::before {
+            content: '';
+            position: absolute;
+            left: 0.125rem;
+            top: 0.5rem;
+            width: 0.625rem;
+            height: 0.625rem;
+            border-radius: 50%;
+            background: var(--experience-accent);
+            box-shadow: 0 0 0 0.25rem color-mix(in srgb, var(--experience-accent) 15%, transparent);
+        }
+
+        &:not(:last-child) {
+            padding-bottom: 2rem;
+
+            &::after {
+                content: '';
+                position: absolute;
+                left: 0.4375rem;
+                top: 1.125rem;
+                bottom: -0.5rem;
+                width: 1px;
+                background: var(--experience-accent);
+                opacity: 0.45;
+            }
+        }
+    }
+
+    article {
+        display: flow-root;
+    }
+
+    .experience-period {
+        width: fit-content;
+        margin-bottom: 0.75rem;
+        padding: 0.3rem 0.75rem;
+        border-radius: 2rem;
+        color: var(--experience-accent);
+        background: color-mix(in srgb, currentColor 10%, transparent);
+        font-size: 0.875rem;
+        font-weight: 600;
+
+        @media (width >= 768px) {
+            float: right;
+            margin-left: 1rem;
+        }
+    }
+
+    .experience-company {
+        color: var(--experience-accent);
+        margin-top: 0.2rem;
+        font-weight: 500;
+    }
+
+    .experience-description {
+        clear: both;
+        margin-top: 0.85rem;
+        max-width: 65ch;
+        line-height: 1.6;
+        text-wrap: pretty;
+
+        > * + * {
+            margin-top: 0.65rem;
+        }
+
+        ul {
+            display: grid;
+            gap: 0.4rem;
+            padding-left: 1.2rem;
+            font-size: 0.95rem;
+        }
+
+        li {
+            list-style: disc;
+            padding-left: 0.2rem;
+
+            &::marker {
+                color: var(--experience-accent);
+            }
+        }
+    }
+}

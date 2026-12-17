@@ -3,6 +3,9 @@
 @use 'presentation';
 @use 'competences';
 @use 'projects';
+@use 'experiences';
+@use 'formations';
+@use 'contact';
 @use 'connexion';
 @use 'footer';
 @use 'admin';
@@ -90,12 +93,12 @@ body {
             background-image:
                 radial-gradient(
                     ellipse at 0% 15%,
-                    rgba(157, 179, 132, 0.3),
+                    rgba(114, 181, 87, 0.42),
                     transparent 45%
                 ),
                 radial-gradient(
                     ellipse at 100% 65%,
-                    rgba(157, 179, 132, 0.25),
+                    rgba(114, 181, 87, 0.36),
                     transparent 40%
                 );
 
@@ -125,7 +128,7 @@ body {
                     border-color: rgba(32, 32, 32, 0.5);
 
                     &:hover {
-                        background-color: rgb(213, 224, 197);
+                        background-color: rgb(192, 228, 176);
                     }
                 }
 

@@ -4,6 +4,7 @@ const path = require('path');
 const routes = require('./routes/routes');
 const { sequelize } = require('./config/sequelize');
 
+const PORT = process.env.PORT || 3000;
 const app = express();
 app.disable('x-powered-by');
 app.use(securiserReponse);
@@ -26,14 +27,20 @@ app.use((err, req, res, next) => {
 async function start() {
     try {
         await sequelize.authenticate();
-        console.log('Connexion MySQL réussie');
-
-        app.listen(3000, () => {
-            console.log('Serveur démarré sur http://localhost:3000');
-        });
     } catch (error) {
-        console.error('Connexion MySQL impossible :', error.name);
+        console.error('Connexion MySQL impossible :', error.original?.code || error.name);
+        process.exitCode = 1;
+        return;
     }
+    console.log('Connexion MySQL réussie');
+
+    app.listen(PORT, () => {
+        console.log(`Serveur démarré sur http://localhost:${PORT}`);
+    }).on('error', error => {
+        console.error(`Démarrage HTTP impossible sur le port ${PORT} :`, error.code);
+        process.exitCode = 1;
+        sequelize.close();
+    });
 }
 
 start();

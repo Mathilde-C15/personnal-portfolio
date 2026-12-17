@@ -30,7 +30,12 @@ if (projectDots.length) {
     const reducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)');
     let active = 0;
     let press;
-    let wheelTimer;
+    let wheelDistance = 0;
+    let lastWheel = -Infinity;
+    let wheelHandled = false;
+    let lastStep = -Infinity;
+    let peak = 0;
+    let minimum = Infinity;
 
     function showProject(index, direction = Math.sign(index - active)) {
         const previous = cards[active];
@@ -45,7 +50,7 @@ if (projectDots.length) {
         for (const card of cards) {
             for (const animation of card.getAnimations()) animation.cancel();
         }
-        const options = { duration: 230, easing: 'ease-out' };
+        const options = { duration: 150, easing: 'ease-out' };
         previous.animate([
             { transform: 'translateX(0)', visibility: 'visible' },
             { transform: 'translateX(' + (-direction * 105) + '%)', visibility: 'visible' }
@@ -56,7 +61,19 @@ if (projectDots.length) {
         ], options);
     }
 
-    projectDots.forEach((dot, i) => dot.addEventListener('click', () => showProject(i)));
+    projectDots.forEach((dot, i) => {
+        dot.addEventListener('click', () => {
+            const distance = i - active;
+            const direction = Math.abs(distance) > cards.length / 2 ? -1 : 1;
+            showProject(i, Math.sign(distance) * direction);
+        });
+        dot.addEventListener('keydown', event => {
+            if (!mobile.matches || !['ArrowLeft', 'ArrowRight'].includes(event.key)) return;
+            event.preventDefault();
+            showProject(active + (event.key === 'ArrowRight' ? 1 : -1));
+            projectDots[active].focus();
+        });
+    });
 
     projectsList.addEventListener('pointerdown', event => {
         if (!mobile.matches || !event.isPrimary || event.button !== 0) return;
@@ -82,9 +99,33 @@ if (projectDots.length) {
     projectsList.addEventListener('wheel', event => {
         if (!mobile.matches || Math.abs(event.deltaX) <= Math.abs(event.deltaY)) return;
         event.preventDefault();
-        if (!wheelTimer) showProject(active + Math.sign(event.deltaX));
-        clearTimeout(wheelTimer);
-        wheelTimer = setTimeout(() => { wheelTimer = null; }, 100);
+        const now = event.timeStamp;
+        const unit = event.deltaMode === 1 ? 16 : event.deltaMode === 2 ? projectsList.clientWidth : 1;
+        const delta = event.deltaX * unit;
+        const speed = Math.abs(delta);
+        // A fresh push can start while the previous gesture is still slowing down.
+        const reversed = wheelDistance * delta < 0 && speed >= 4;
+        const renewed = minimum < peak * 0.5 && speed >= Math.max(6, minimum * 2);
+        if (now - lastWheel > 75 || reversed || (now - lastStep >= 100 && renewed)) {
+            wheelHandled = false;
+            wheelDistance = 0;
+            peak = 0;
+            minimum = Infinity;
+        }
+        lastWheel = now;
+        if (speed >= peak) {
+            peak = speed;
+            minimum = speed;
+        } else {
+            minimum = Math.min(minimum, speed);
+        }
+        if (wheelHandled) return;
+        if (wheelDistance * delta < 0) wheelDistance = 0;
+        wheelDistance += delta;
+        if (Math.abs(wheelDistance) < 24) return;
+        showProject(active + Math.sign(wheelDistance));
+        lastStep = now;
+        wheelHandled = true;
     }, { passive: false });
 
     mobile.addEventListener('change', () => showProject(active));

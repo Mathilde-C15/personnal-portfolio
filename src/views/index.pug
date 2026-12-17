@@ -43,39 +43,85 @@ block content
             include partials/projects
         else
             p Aucun projet n'a été trouvé.
-    section(class="experiences-pro-container")
+    section.experiences-pro-container#experiences
         h2 Expériences professionnelles
-        ul  
-            each experience in experiences 
-                li= experience.domain
-                li= experience.companyName 
-                li= experience.description 
-                li= experience.beginningDate 
-                li= experience.endDate
+        if experiences.length
+            - const period = new Intl.DateTimeFormat('fr-FR', { month: 'short', year: 'numeric', timeZone: 'UTC' })
+            ol.experience-timeline
+                each experience in experiences
+                    li
+                        article
+                            p.experience-period
+                                time(datetime=experience.beginningDate)= period.format(new Date(experience.beginningDate))
+                                if experience.beginningDate.slice(0, 7) !== experience.endDate.slice(0, 7)
+                                    =' – '
+                                    time(datetime=experience.endDate)= period.format(new Date(experience.endDate))
+                            h3= experience.domain
+                            p.experience-company= experience.companyName
+                            .experience-description
+                                -
+                                    const blocks = [];
+                                    for (const line of experience.description.split(/\r?\n/).map(s => s.trim()).filter(Boolean)) {
+                                        const bullet = line.match(/^[-•*]\s+(.+)$/);
+                                        if (!bullet) blocks.push({ text: line });
+                                        else {
+                                            if (!blocks.at(-1)?.items) blocks.push({ items: [] });
+                                            blocks.at(-1).items.push(bullet[1]);
+                                        }
+                                    }
+                                each block in blocks
+                                    if block.items
+                                        ul
+                                            each item in block.items
+                                                li= item
+                                    else
+                                        p= block.text
+        else
+            p Aucune expérience à afficher pour le moment.
     section(class="formations-container" id="formations")
         h2 Formations
-        ul 
-            each formation in formations 
-                li= formation.name
-                li= formation.place 
-                li= formation.description 
-                li= formation.beginningDate 
-                li= formation.endDate
-            else 
-                li Aucune formation n'a été trouvée.
+        if formations.length
+            ol.formation-timeline
+                each formation in formations
+                    li
+                        - const startYear = formation.beginningDate.slice(0, 4)
+                        - const endYear = formation.endDate.slice(0, 4)
+                        p.formation-years
+                            time(datetime=formation.beginningDate)= startYear
+                            if startYear !== endYear
+                                = ' – '
+                                time(datetime=formation.endDate)= endYear
+                        .formation-details
+                            h3= formation.name
+                            p= formation.place
+                            if formation.description
+                                p.formation-description= formation.description
+        else
+            p Aucune formation à afficher pour le moment.
     section(class="contact-container" id="contact")
         h2 Contact
-        form(action="POST")
-            ul
-                li
-                    label(for="first-name") Prénom :
-                    input(type="text")
-                    label(for="last-name")  Nom :
-                    input(type="text")
-                li 
-                    label(for="email") Email :
-                    input(type="email")
-                li 
-                    label(for="message") Votre message :
-                    input(type="text")
+        form(method="post" aria-label="Contact")
+            .contact-field
+                label(for="first-name") Prénom
+                input#first-name(type="text" name="firstName" autocomplete="given-name")
+            .contact-field
+                label(for="last-name") Nom
+                input#last-name(type="text" name="lastName" autocomplete="family-name")
+            .contact-field.contact-wide
+                label(for="email") Adresse e-mail
+                input#email(type="email" name="email" autocomplete="email" placeholder="vous@exemple.fr")
+            .contact-field.contact-wide
+                label(for="message") Votre message
+                textarea#message(name="message" rows="5" placeholder="Expliquez pourquoi vous souhaitez me contacter...")
+            .contact-actions.contact-wide
+                if contactEmail
+                    a(href='mailto:' + contactEmail)
+                        i.fa-regular.fa-envelope(aria-hidden="true")
+                        span= contactEmail
+                if contactPhone
+                    a(href='tel:' + contactPhone.replace(/[^\d+]/g, ''))
+                        i.fa-solid.fa-phone(aria-hidden="true")
+                        span= contactPhone
+                button(type="submit" disabled) Envoyer le message
+                    span(aria-hidden="true") ↗
 

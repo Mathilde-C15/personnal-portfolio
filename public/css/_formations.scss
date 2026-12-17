@@ -1,0 +1,94 @@
+@use 'variables' as v;
+
+.formations-container {
+    --formation-accent: #a8df82;
+
+    @media (width < 768px) {
+        .theme-light & {
+            --formation-accent: #{v.$light-green};
+        }
+    }
+
+    h2 {
+        margin-bottom: 1em;
+    }
+}
+
+.formation-timeline {
+    --line: color-mix(in srgb, currentColor 35%, transparent);
+    max-width: 64rem;
+    margin-inline: auto;
+    padding-left: 0.4rem;
+
+    > li {
+        position: relative;
+        display: grid;
+        grid-template-columns: clamp(8rem, 22vw, 13rem) minmax(0, 1fr);
+        align-items: start;
+        --marker-y: 1.75rem;
+        margin-left: 1.75rem;
+        padding-block: 1rem;
+        overflow-wrap: anywhere;
+
+        &::before, &::after {
+            content: '';
+            position: absolute;
+            left: -1.75rem;
+            transform: translateX(-50%);
+        }
+
+        &::before {
+            top: 0;
+            bottom: 0;
+            width: 2px;
+            background: var(--line);
+        }
+
+        &:first-child::before { top: var(--marker-y); }
+        &:last-child:not(:only-child)::before { bottom: calc(100% - var(--marker-y)); }
+
+        &::after {
+            top: var(--marker-y);
+            transform: translate(-50%, -50%);
+            width: 0.625rem;
+            height: 0.625rem;
+            border-radius: 50%;
+            background: var(--formation-accent);
+            box-shadow: 0 0 0 0.25rem color-mix(in srgb, var(--formation-accent) 15%, transparent);
+        }
+
+        & + li { border-top: 1px solid var(--line); }
+    }
+
+    .formation-years {
+        line-height: 1.5rem;
+        font-weight: 500;
+        font-variant-numeric: tabular-nums;
+    }
+
+    .formation-details {
+        padding-left: 1.25rem;
+        border-left: 1px solid var(--line);
+        line-height: 1.5;
+    }
+
+    .formation-description {
+        margin-top: 0.3rem;
+        font-size: 0.95rem;
+        white-space: pre-line;
+        opacity: 0.85;
+    }
+
+    @media (width < 540px) {
+        > li {
+            grid-template-columns: minmax(0, 1fr);
+            gap: 0.4rem;
+
+        }
+
+        .formation-details {
+            padding-left: 0;
+            border: 0;
+        }
+    }
+}

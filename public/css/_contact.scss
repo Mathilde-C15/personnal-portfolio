@@ -1,0 +1,123 @@
+@use 'variables' as v;
+
+.contact-container {
+    --contact-accent: #a8df82;
+    --contact-ink: #{v.$dark-background-color};
+
+    @media (width < 768px) {
+        .theme-light & {
+            --contact-accent: #{v.$light-green};
+            --contact-ink: white;
+        }
+    }
+
+    form {
+        max-width: 64rem;
+        margin: 1.5rem auto 0;
+        display: grid;
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+        gap: 1.25rem;
+    }
+
+    .contact-wide {
+        grid-column: 1 / -1;
+    }
+
+    .contact-field {
+        display: grid;
+        gap: 0.5rem;
+        min-width: 0;
+
+        &:focus-within label {
+            color: var(--contact-accent);
+        }
+    }
+
+    label {
+        font-weight: 500;
+    }
+
+    input, textarea {
+        width: 100%;
+        min-width: 0;
+        padding: 0.9rem 1rem;
+        font: inherit;
+        color: inherit;
+        background: color-mix(in srgb, currentColor 4%, transparent);
+        border: 1px solid color-mix(in srgb, currentColor 42%, transparent);
+        border-radius: v.$border;
+        caret-color: var(--contact-accent);
+
+        &::placeholder {
+            color: color-mix(in srgb, currentColor 65%, transparent);
+        }
+
+        &:focus {
+            border-color: var(--contact-accent);
+            outline: 3px solid color-mix(in srgb, var(--contact-accent) 22%, transparent);
+        }
+    }
+
+    textarea {
+        line-height: 1.5;
+        resize: vertical;
+        min-height: 8rem;
+    }
+
+    .contact-actions {
+        display: flex;
+        align-items: center;
+        gap: 1rem;
+        flex-wrap: wrap;
+
+        a {
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 0.65rem;
+            min-height: 48px;
+            padding: 0.7rem 1rem;
+            border: 1px solid var(--contact-accent);
+            border-radius: 2rem;
+            color: inherit;
+            overflow-wrap: anywhere;
+
+            i { color: var(--contact-accent); }
+
+            &:hover, &:focus-visible {
+                background: color-mix(in srgb, var(--contact-accent) 15%, transparent);
+            }
+        }
+    }
+
+    button {
+        margin-left: auto;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        gap: 0.75rem;
+        padding: 0.8rem 1.4rem;
+        border: 0;
+        border-radius: 2rem;
+        font: inherit;
+        font-weight: 600;
+        background: var(--contact-accent);
+        color: var(--contact-ink);
+
+        span { font-size: 1.2rem; }
+
+        &:disabled {
+            opacity: 0.65;
+            cursor: not-allowed;
+        }
+    }
+
+    @media (width < 540px) {
+        form {
+            grid-template-columns: minmax(0, 1fr);
+            gap: 1rem;
+        }
+
+        .contact-actions a, button { width: 100%; }
+    }
+}
