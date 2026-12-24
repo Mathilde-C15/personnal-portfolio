@@ -12,7 +12,7 @@ header
             span(aria-hidden="true") •••
     div(class="menu-overlay" hidden)
     nav(class="header-link" id="header-menu" aria-label="Navigation principale")
-        a(href="/#accueil") Accueil
+        a(href="/") Accueil
         a(href="/#competences") Compétences
         a(href="/#projets") Projets
         a(href="/#experiences") Expériences
@@ -20,5 +20,7 @@ header
         a(href="/#contact") Contact
         if cv
             a(href=cv download=cvFilename) CV
-        a.menu-admin(href="/connexion" aria-label="Connexion ? l?administration")
-            i.fa-solid.fa-lock(aria-hidden="true")
+        a.menu-admin(href="/connexion" aria-label="Connexion à l’administration")
+            svg(width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true")
+                rect(x="4" y="10" width="16" height="12" rx="2")
+                path(d="M7 10V7a5 5 0 0 1 10 0v3")

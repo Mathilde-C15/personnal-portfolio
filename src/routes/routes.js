@@ -22,6 +22,22 @@ const { SkillCategory } = require('../models/skillCategory.model');
 
 const router = express.Router();
 const portfolioId = 7;
+const { appOrigin, production } = require('../config/security');
+const publicUrl = production ? appOrigin + '/' : null;
+
+router.get('/robots.txt', (req, res) => {
+    res.type('text/plain').send('User-agent: *\nAllow: /\n' +
+        (publicUrl ? 'Sitemap: ' + publicUrl + 'sitemap.xml\n' : ''));
+});
+
+router.get('/sitemap.xml', (req, res, next) => {
+    if (!publicUrl) return next();
+    res.type('application/xml').send(
+        '<?xml version="1.0" encoding="UTF-8"?>' +
+        '<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">' +
+        '<url><loc>' + publicUrl + '</loc></url></urlset>'
+    );
+});
 
 async function loadIdentity(req, res, next) {
     res.locals.identity = await User.findByPk(portfolioId, {
@@ -66,8 +82,9 @@ router.get('/', async (req, res) => {
         profilePhoto,
         description: profil?.description,
         cv: profil?.cv,
-        contactEmail: profil?.email.trim(),
-        contactPhone: profil?.phone.trim(),
+        publicUrl,
+        contactEmail: profil?.email?.trim(),
+        contactPhone: profil?.phone?.trim(),
         competences,
         projects,
         experiences,
@@ -78,6 +95,7 @@ router.get('/', async (req, res) => {
 // Page connexion
 router.use(['/connexion', '/admin', '/deconnexion'], (req, res, next) => {
     res.set('Cache-Control', 'no-store');
+    res.set('X-Robots-Tag', 'noindex');
     next();
 });
 

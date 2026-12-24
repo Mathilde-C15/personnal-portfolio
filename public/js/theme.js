@@ -1,3 +1,6 @@
+const fontStyles = document.getElementById('portfolio-font');
+if (fontStyles) fontStyles.media = 'all';
+
 const themeToggle = document.querySelector('.theme-toggle');
 const themePreferenceKey = 'portfolio-theme';
 
