@@ -9,6 +9,25 @@
         height: 350px;
     }
 
+    @media (width >= 768px) {
+        .circular-carousel__card {
+            --shade-strength: 10;
+            --side-depth: calc(var(--cc-depth, 0) * var(--shade-strength));
+
+            @media (width >= v.$desktop) {
+                --shade-strength: 20;
+            }
+        }
+
+        .circular-carousel__shade {
+            opacity: min(0.8, var(--side-depth));
+        }
+
+        .circular-carousel__photo {
+            filter: blur(clamp(0px, (var(--side-depth) - 0.08) * 8px, 4px));
+        }
+    }
+
     article {
         background-color: var(--card-background);
         border: 1px solid var(--accent);

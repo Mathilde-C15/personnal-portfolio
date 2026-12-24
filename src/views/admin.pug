@@ -20,13 +20,13 @@ mixin champs(fields, element)
                     if field.type === 'textarea'
                         textarea(name=field.name rows="4")= value
                     else if field.type === 'file'
-                        input(name=field.name type='file' accept=field.accept || 'image/jpeg,image/png,image/webp' required=field.required)
+                        input(name=field.name type='file' accept=field.accept || 'image/jpeg,image/png,image/webp' required=field.required multiple=field.allowMultiple)
                     else if field.options
                         select(name=field.name required=field.required)
                             if !field.required
                                 option(value="")= field.emptyLabel || 'Aucun'
                             each option in field.options
-                                option(value=option.id selected=value === option.id)= option.name
+                                option(value=option.id selected=value === option.id data-src=option.src)= option.name
                     else
                         input(name=field.name required=field.required type=field.type || 'text' value=value maxlength=field.maxlength autocomplete=field.type === 'password' ? 'new-password' : undefined)
 
@@ -34,6 +34,9 @@ mixin formulaire(action, fields, element, profile, creation)
     - const upload = fields.some(field => field.type === 'file')
     form.admin-form(method="post" action=action enctype=upload ? 'multipart/form-data' : undefined data-profile=profile ? 'true' : undefined data-create=creation ? 'true' : undefined novalidate=profile)
         +champs(fields, element)
+        if profile
+            - const selectedPhoto = photos.find(photo => photo.id === element.id_picture)
+            img.admin-profile-preview(src=selectedPhoto && selectedPhoto.image_path hidden=!selectedPhoto alt="Aperçu de la photo de profil" width="128" height="128")
         button(type="submit")= creation ? 'Ajouter' : profile ? 'Enregistrer la présentation' : 'Enregistrer'
         p.admin-note(role="status")
 
@@ -44,16 +47,18 @@ block content
         const debut = { ...champ('Date de début', 'beginningDate', 'date'), required: true };
         const fin = { ...champ('Date de fin', 'endDate', 'date'), required: true };
         const image = { label: 'Photo', name: 'image', type: 'file', required: true };
+        const projectImages = { ...image, name: 'images', allowMultiple: true, label: 'Photos du projet (5 par envoi, 5 Mo par image). La première sert de miniature.' };
         const nom = champ('Nom', 'name', 'text', 100);
         const description = champ('Description', 'description', 'textarea');
-        const choixPhotos = photos.map(photo => ({ id: photo.id, name: photo.alt || photo.image_path }));
+        const choixPhotos = photos.map(photo => ({ id: photo.id, name: (photo.alt || 'Photo') + ' · ' + photo.id, src: photo.image_path }));
         const profilChamps = [
             champ('Prénom', 'name', 'text', 50), champ('Nom', 'familyName', 'text', 50),
             champ('E-mail', 'email', 'email', 100), champ('Nouveau mot de passe', 'password', 'password'),
             champ('Téléphone', 'phone', 'tel', 20), champ('Date de naissance', 'birthdate', 'date'),
             description, champ('GitHub', 'github', 'url', 256), champ('LinkedIn', 'linkedin', 'url', 256),
             { label: 'CV (PDF, 5 Mo maximum)', name: 'cvFile', type: 'file', accept: '.pdf,application/pdf' },
-            { label: 'Photo de profil', name: 'id_picture', options: choixPhotos, required: true }
+            { label: 'Photo de profil dans la galerie', name: 'id_picture', options: choixPhotos, emptyLabel: 'Aucune photo' },
+            { label: 'Ou importer une photo de profil (JPEG, PNG, WebP, 5 Mo max.)', name: 'profileImage', type: 'file' }
         ];
         const sections = [
             { titre: 'Compétences', chemin: 'competences', elements: competences, champs: [nom, { label: 'Catégorie', name: 'id_skill_category', options: skillCategories, emptyLabel: 'Sans catégorie' }] },
@@ -68,7 +73,7 @@ block content
         h1 Administration
         form(method="post" action="/deconnexion" class="admin-logout")
             button(type="submit") Se déconnecter
-        details.admin-section
+        details.admin-section#rubrique-presentation
             summary
                 span Présentation
             .admin-section-content
@@ -94,7 +99,7 @@ block content
                                     - const imagesProjet = photos.filter(photo => photo.id_project === element.id)
                                     each photo in imagesProjet
                                         img(src=photo.image_path alt=photo.alt width="160" loading="lazy")
-                                    +formulaire('/admin/projets/' + element.id, [...rubrique.champs, { ...image, label: imagesProjet.length ? 'Ajouter une photo' : 'Photo du projet', required: !imagesProjet.length }], element)
+                                    +formulaire('/admin/projets/' + element.id, [...rubrique.champs, { ...projectImages, label: imagesProjet.length ? 'Ajouter des photos (5 par envoi, 5 Mo par image)' : projectImages.label, required: !imagesProjet.length }], element)
                                 else
                                     +formulaire('/admin/' + rubrique.chemin + '/' + element.id, rubrique.champs, element)
                                 form.admin-form.admin-delete(method="post" action='/admin/' + rubrique.chemin + '/' + element.id + '/supprimer' data-delete="true")
@@ -105,5 +110,5 @@ block content
                     if rubrique.chemin !== 'photos'
                         details.admin-entry
                             summary Ajouter un élément
-                            - const creationChamps = rubrique.chemin === 'projets' ? [...rubrique.champs, image] : rubrique.champs
+                            - const creationChamps = rubrique.chemin === 'projets' ? [...rubrique.champs, projectImages] : rubrique.champs
                             +formulaire('/admin/' + rubrique.chemin, creationChamps, {}, false, true)

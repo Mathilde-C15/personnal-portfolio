@@ -1,5 +1,7 @@
 const express = require('express');
-const { imageForm, cvForm } = require('../middlewares/upload.middleware');
+const { rateLimit } = require('express-rate-limit');
+const { sendContact } = require('../controllers/contact.controller');
+const { imageForm, projectForm, cvForm } = require('../middlewares/upload.middleware');
 const { User } = require('../models/user.model');
 const { Categorie } = require('../models/categorie.model');
 const { Formation } = require('../models/formation.model');
@@ -19,12 +21,20 @@ const { sessionRequise, deconnexion, verifierOrigine, limiterTentatives } = requ
 const { SkillCategory } = require('../models/skillCategory.model');
 
 const router = express.Router();
+const portfolioId = 7;
+
+async function loadIdentity(req, res, next) {
+    res.locals.identity = await User.findByPk(portfolioId, {
+        attributes: ['name', 'familyName']
+    });
+    next();
+}
 
 // Page d'accueil
 router.get('/', async (req, res) => {
 
-    const profil = await User.findByPk(7, {
-        attributes: ['description', 'email', 'phone']
+    const profil = await User.findByPk(portfolioId, {
+        attributes: ['name', 'familyName', 'description', 'email', 'phone', 'cv', 'id_picture']
     });
 
     const competences = await Skill.findAll({
@@ -38,7 +48,7 @@ router.get('/', async (req, res) => {
 
     const projects = await Project.findAll({
         include: [
-            { association: 'photo', attributes: ['image_path', 'alt'] },
+            { association: 'photos', attributes: ['id', 'image_path', 'alt'], separate: true, order: [['id', 'ASC']] },
             { association: 'skills', attributes: ['name'], through: { attributes: [] } }
         ],
         order: [['id', 'DESC'], ['skills', 'name', 'ASC']]
@@ -47,12 +57,15 @@ router.get('/', async (req, res) => {
     const experiences = await Experience.findAll({
         order: [['beginningDate', 'Desc']]
     })
-    // photo
-
-    // const projet = await Project.findPy
+    const profilePhoto = profil?.id_picture
+        ? await Photo.findByPk(profil.id_picture, { attributes: ['image_path', 'alt'] })
+        : null;
 
     res.render('index', { 
+        identity: profil,
+        profilePhoto,
         description: profil?.description,
+        cv: profil?.cv,
         contactEmail: profil?.email.trim(),
         contactPhone: profil?.phone.trim(),
         competences,
@@ -68,11 +81,11 @@ router.use(['/connexion', '/admin', '/deconnexion'], (req, res, next) => {
     next();
 });
 
-router.get('/connexion', (req, res) => {
+router.get('/connexion', loadIdentity, (req, res) => {
     res.render('connexion');
 });
 
-router.post('/connexion', verifierOrigine, limiterTentatives, connexion);
+router.post('/connexion', verifierOrigine, limiterTentatives, loadIdentity, connexion);
 router.post('/deconnexion', verifierOrigine, deconnexion);
 
 // Page admin
@@ -94,7 +107,7 @@ router.get('/admin', sessionRequise, async (req, res) => {
         SkillCategory.findAll({ order: [['name', 'ASC']] })
     ]);
 
-    return res.render('admin', { profil, categories, formations, experiences, photos, projets, competences, skillCategories });
+    return res.render('admin', { identity: profil, profil, categories, formations, experiences, photos, projets, competences, skillCategories });
 });
 
 const modificationAdmin = [verifierOrigine, sessionRequise, express.json()];
@@ -120,12 +133,17 @@ router.post('/admin/experiences/:id/supprimer', modificationAdmin, deleteExperie
 router.post('/admin/photos', modificationAdmin, imageForm, createPhoto);
 router.post('/admin/photos/:id', modificationAdmin, updatePhoto);
 router.post('/admin/photos/:id/supprimer', modificationAdmin, deletePhoto);
-router.post('/admin/projets', modificationAdmin, imageForm, createProject);
-router.post('/admin/projets/:id', modificationAdmin, imageForm, updateProject);
+router.post('/admin/projets', modificationAdmin, projectForm, createProject);
+router.post('/admin/projets/:id', modificationAdmin, projectForm, updateProject);
 router.post('/admin/projets/:id/supprimer', modificationAdmin, deleteProject);
 router.post('/admin/competences', modificationAdmin, createSkill);
 router.post('/admin/competences/:id', modificationAdmin, updateSkill);
 router.post('/admin/competences/:id/supprimer', modificationAdmin, deleteSkill);
+router.post('/contact', rateLimit({
+    windowMs: 15 * 60 * 1000,
+    limit: 5,
+    message: { message: 'Trop de tentatives. Réessayez dans 15 minutes.' }
+}), sendContact);
 
 // 404
 router.use((req, res) => {

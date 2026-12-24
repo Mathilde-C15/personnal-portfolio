@@ -1,4 +1,40 @@
+@use 'variables' as v;
+
 footer {
     padding-block: 2rem;
     text-align: center;
+}
+
+body a.back-to-top:not([hidden]) {
+    position: fixed;
+    z-index: 20;
+    right: max(1rem, env(safe-area-inset-right));
+    bottom: max(1rem, env(safe-area-inset-bottom));
+    display: grid;
+    place-items: center;
+    width: 46px;
+    height: 46px;
+    border-radius: 50%;
+    background: #a8df82;
+    color: v.$dark-background-color;
+    box-shadow: 0 3px 14px rgb(0 0 0 / 20%);
+
+    .theme-light & {
+        background: v.$light-green;
+        color: white;
+    }
+
+    &:focus-visible {
+        outline: 2px solid currentColor;
+        outline-offset: -5px;
+    }
+}
+
+@media (prefers-reduced-motion: no-preference) {
+    html:has(.back-to-top) { scroll-behavior: smooth; }
+
+    .back-to-top {
+        transition: transform 0.2s ease;
+        &:hover { transform: translateY(-3px); }
+    }
 }

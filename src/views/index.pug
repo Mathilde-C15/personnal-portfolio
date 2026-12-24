@@ -6,14 +6,23 @@ block content
             div(class="presentation-text")
                 p — Développeuse Web
                 div(class="name presentation-name")
-                    h1 Mathilde
-                    h1 Cotelle
+                    h1= firstName
+                    h1= lastName
                 if description
                     p= description
-            div(class="presentation-image")
+            if profilePhoto
+                img.presentation-image(src=profilePhoto.image_path alt=profilePhoto.alt || fullName)
+            else
+                .presentation-image.profile-initials(aria-hidden="true")= firstName[0] + lastName.charAt(0)
         div(class="link-bar")
-            a(href="https://www.linkedin.com/in/mathildecotelle/") LinkedIn
-            a(href="https://github.com/Mathilde-C15") GitHub
+            a(href="https://www.linkedin.com/in/mathildecotelle/" aria-label="LinkedIn")
+                i.fa-brands.fa-linkedin(aria-hidden="true")
+                span LinkedIn
+            a(href="https://github.com/Mathilde-C15" aria-label="GitHub")
+                i.fa-brands.fa-github(aria-hidden="true")
+                span GitHub
+            if cv
+                a.cv-link(href=cv download=cvFilename aria-label="Télécharger mon CV (PDF)") CV
             a(href="#contact") Me contacter
     section(class="competences-container" id="competences")
         h2 Compétences
@@ -50,12 +59,12 @@ block content
             ol.experience-timeline
                 each experience in experiences
                     li
-                        article
-                            p.experience-period
-                                time(datetime=experience.beginningDate)= period.format(new Date(experience.beginningDate))
-                                if experience.beginningDate.slice(0, 7) !== experience.endDate.slice(0, 7)
-                                    =' – '
-                                    time(datetime=experience.endDate)= period.format(new Date(experience.endDate))
+                        p.experience-period
+                            time(datetime=experience.beginningDate)= period.format(new Date(experience.beginningDate))
+                            if experience.beginningDate.slice(0, 7) !== experience.endDate.slice(0, 7)
+                                =' – '
+                                time(datetime=experience.endDate)= period.format(new Date(experience.endDate))
+                        .experience-details
                             h3= experience.domain
                             p.experience-company= experience.companyName
                             .experience-description
@@ -86,33 +95,39 @@ block content
                     li
                         - const startYear = formation.beginningDate.slice(0, 4)
                         - const endYear = formation.endDate.slice(0, 4)
-                        p.formation-years
-                            time(datetime=formation.beginningDate)= startYear
-                            if startYear !== endYear
-                                = ' – '
-                                time(datetime=formation.endDate)= endYear
-                        .formation-details
+                        article
+                            p.formation-years
+                                time(datetime=formation.beginningDate)= startYear
+                                if startYear !== endYear
+                                    = ' – '
+                                    time(datetime=formation.endDate)= endYear
                             h3= formation.name
-                            p= formation.place
+                            p.formation-place= formation.place
                             if formation.description
                                 p.formation-description= formation.description
         else
             p Aucune formation à afficher pour le moment.
     section(class="contact-container" id="contact")
         h2 Contact
-        form(method="post" aria-label="Contact")
+        form(method="post" action="/contact" aria-label="Contact")
+            div(hidden aria-hidden="true")
+                label(for="contact-website") Laissez ce champ vide
+                input#contact-website(type="text" name="website" autocomplete="off" tabindex="-1")
             .contact-field
                 label(for="first-name") Prénom
-                input#first-name(type="text" name="firstName" autocomplete="given-name")
+                input#first-name(type="text" name="firstName" autocomplete="given-name" required maxlength="50")
             .contact-field
                 label(for="last-name") Nom
-                input#last-name(type="text" name="lastName" autocomplete="family-name")
-            .contact-field.contact-wide
+                input#last-name(type="text" name="lastName" autocomplete="family-name" required maxlength="50")
+            .contact-field
                 label(for="email") Adresse e-mail
-                input#email(type="email" name="email" autocomplete="email" placeholder="vous@exemple.fr")
+                input#email(type="email" name="email" autocomplete="email" placeholder="vous@exemple.fr" required maxlength="254")
+            .contact-field
+                label(for="phone") Téléphone (facultatif)
+                input#phone(type="tel" name="phone" autocomplete="tel" placeholder="06 12 34 56 78" maxlength="30")
             .contact-field.contact-wide
                 label(for="message") Votre message
-                textarea#message(name="message" rows="5" placeholder="Expliquez pourquoi vous souhaitez me contacter...")
+                textarea#message(name="message" rows="5" placeholder="Expliquez pourquoi vous souhaitez me contacter..." required maxlength="5000")
             .contact-actions.contact-wide
                 if contactEmail
                     a(href='mailto:' + contactEmail)
@@ -122,6 +137,13 @@ block content
                     a(href='tel:' + contactPhone.replace(/[^\d+]/g, ''))
                         i.fa-solid.fa-phone(aria-hidden="true")
                         span= contactPhone
-                button(type="submit" disabled) Envoyer le message
+                button(type="submit") Envoyer le message
                     span(aria-hidden="true") ↗
+            p.contact-wide(role="status")
+        script(src="/js/contact.js" defer)
+
+    a.back-to-top(href="#top" aria-label="Retour en haut de page" hidden)
+        svg(width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true")
+            path(d="M12 20V4m-7 7 7-7 7 7")
+    script(src="/js/back-to-top.js" defer)
 

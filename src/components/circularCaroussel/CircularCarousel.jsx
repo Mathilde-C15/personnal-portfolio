@@ -184,6 +184,7 @@ const usePrefersReducedMotion = () => {
 
 const CircularCarousel = ({
   items = DEFAULT_ITEMS,
+  repetitions = 1,
   preset = 'cylinder',
   intro = 'rise',
   cardWidth = 220,
@@ -217,6 +218,8 @@ const CircularCarousel = ({
   const [list, setList] = useState(incoming);
   const [leaving, setLeaving] = useState(null);
   const count = list.length;
+  // Repeat only the visual ring. Controls and announcements use the original list.
+  const ringCount = count * repetitions;
   const shape = PRESETS[preset] ? preset : 'cylinder';
   const layout = PRESETS[shape];
   const axis = layout.axis;
@@ -227,17 +230,17 @@ const CircularCarousel = ({
   const cardW = Math.max(40, cardWidth);
   const cardH = cardW / clamp(aspectRatio, 0.2, 5);
   const along = axis === 'x' ? cardH : cardW;
-  const step = 360 / count;
+  const step = 360 / ringCount;
 
   const radius = useMemo(() => {
-    const n = Math.max(count, 3);
+    const n = Math.max(ringCount, 3);
     const pitch = (along + gap) * layout.spread;
     const chord = pitch / (2 * Math.sin(Math.PI / n));
     const arc = (n * pitch) / (2 * Math.PI);
     // Keep the skills ring at the same radius when flattening the cards.
     if (shape === 'cylinder') return Math.max(arc, along * 0.6);
     return Math.max(chord + (arc - chord) * curveValue, along * 0.6);
-  }, [count, along, gap, curveValue, layout.spread, shape]);
+  }, [ringCount, along, gap, curveValue, layout.spread, shape]);
 
   const tiles = useMemo(() => {
     const total = curveValue > 0.001 ? TILES : 1;
@@ -299,6 +302,7 @@ const CircularCarousel = ({
 
   const settings = {
     count,
+    ringCount,
     step,
     radius,
     layout,
@@ -588,7 +592,7 @@ const CircularCarousel = ({
         ring.style.transform = `rotateY(${angle}deg)`;
       }
 
-      for (let index = 0; index < s.count; index++) {
+      for (let index = 0; index < s.ringCount; index++) {
         const card = cardRefs.current[index];
         if (!card) continue;
         const base = index * s.step;
@@ -713,10 +717,16 @@ const CircularCarousel = ({
     };
   }, []);
 
+  const previousStep = useRef(step);
   useLayoutEffect(() => {
+    const state = stateRef.current;
+    const ratio = step / previousStep.current;
+    state.angle *= ratio;
+    if (state.target != null) state.target *= ratio;
+    previousStep.current = step;
     measureRef.current();
     wakeRef.current();
-  }, [radius, cardW, cardH, tiltValue, perspective, preset, captions, count, curveValue]);
+  }, [radius, cardW, cardH, tiltValue, perspective, preset, captions, step, curveValue]);
 
   useEffect(() => {
     wakeRef.current();
@@ -726,7 +736,8 @@ const CircularCarousel = ({
     const state = stateRef.current;
     const s = settingsRef.current;
     let target = -index * s.step;
-    target += 360 * Math.round((state.angle - target) / 360);
+    const cycle = s.count * s.step;
+    target += cycle * Math.round((state.angle - target) / cycle);
     state.target = target;
     state.holdUntil = performance.now() + 2800;
     wakeRef.current();
@@ -978,22 +989,27 @@ const CircularCarousel = ({
         <div ref={stageRef} className="circular-carousel__stage">
           <div ref={cameraRef} className="circular-carousel__camera">
             <div ref={ringRef} className="circular-carousel__ring">
-              {list.map((item, index) => (
+              {Array.from({ length: ringCount }, (_, index) => {
+                const category = index % count;
+                const item = list[category];
+                return (
                 <div
                   key={index}
                   ref={element => {
                     cardRefs.current[index] = element;
                   }}
                   className="circular-carousel__card"
-                  data-cc-index={index}
+                  data-cc-index={category}
+                  aria-hidden={index >= count || undefined}
                   role="group"
                   aria-roledescription="slide"
                   aria-label={item.description || item.title || item.alt}
                 >
-                  {tiles.map(tile => renderTile(item, tile, false, index))}
-                  {layout.backfaces && tiles.map(tile => renderTile(item, tile, true, index))}
+                  {tiles.map(tile => renderTile(item, tile, false, category))}
+                  {layout.backfaces && tiles.map(tile => renderTile(item, tile, true, category))}
                 </div>
-              ))}
+                );
+              })}
             </div>
           </div>
         </div>

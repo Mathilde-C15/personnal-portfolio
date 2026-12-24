@@ -18,6 +18,10 @@ body:has(.project-detail[open], .project-image[open]) {
         display: grid;
         grid-template-columns: repeat(auto-fit, minmax(min(100%, 22rem), 1fr));
         gap: 1em;
+
+        @media (width >= v.$desktop) {
+            grid-template-columns: repeat(3, minmax(0, 1fr));
+        }
     }
 
     .project-card,
@@ -158,6 +162,26 @@ body:has(.project-detail[open], .project-image[open]) {
         img {
             max-height: 52dvh;
             object-fit: contain;
+
+            &[hidden] { display: none; }
+        }
+
+        .project-gallery:has(.gallery-controls) img {
+            height: min(52dvh, 30rem);
+        }
+
+        .gallery-controls {
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            gap: 1rem;
+            margin-top: 0.75rem;
+            font-variant-numeric: tabular-nums;
+
+            button[data-step] {
+                width: 44px;
+                font-size: 1.25rem;
+            }
         }
 
         h3 {
@@ -213,13 +237,13 @@ body:has(.project-detail[open], .project-image[open]) {
     }
 }
 
-@media (width < 768px) {
-    .theme-light .projects-container {
-        --project-accent: #{v.$light-green};
-        --project-background: #{v.$light-background-color};
-        --project-border: rgba(32, 32, 32, 0.48);
-    }
+.theme-light .projects-container {
+    --project-accent: #{v.$light-green};
+    --project-background: #{v.$light-background-color};
+    --project-border: rgba(32, 32, 32, 0.48);
+}
 
+@media (width < 768px) {
     .projects-container {
         .projects-list:has([inert]) {
             grid-template-columns: 100%;

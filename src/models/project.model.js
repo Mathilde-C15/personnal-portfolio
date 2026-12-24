@@ -30,8 +30,8 @@ Project.init(
     }
 );
 
-Project.hasOne(Photo, {
-    as: 'photo',
+Project.hasMany(Photo, {
+    as: 'photos',
     foreignKey: 'id_project'
 });
 

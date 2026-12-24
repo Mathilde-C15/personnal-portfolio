@@ -1,11 +1,19 @@
 mixin projectContent(project, detail = false)
-    if project.photo
+    - const photos = project.photos || []
+    if photos.length
         if detail
-            button.project-zoom(type="button" aria-haspopup="dialog" aria-controls="project-image" aria-label="Agrandir l’image du projet " + project.name)
-                img(src=project.photo.image_path alt=project.photo.alt || project.name loading="lazy")
-                span Agrandir
+            .project-gallery(role="group" aria-label="Images du projet " + project.name)
+                button.project-zoom(type="button" aria-haspopup="dialog" aria-controls="project-image" aria-label="Agrandir l’image du projet " + project.name)
+                    each photo, index in photos
+                        img(src=photo.image_path alt=photo.alt || project.name loading="lazy" hidden=index !== 0)
+                    span Agrandir
+                if photos.length > 1
+                    .gallery-controls
+                        button(type="button" aria-label="Image précédente" data-step="-1") ←
+                        span(aria-live="polite" aria-atomic="true")= '1 / ' + photos.length
+                        button(type="button" aria-label="Image suivante" data-step="1") →
         else
-            img(src=project.photo.image_path alt=project.photo.alt || project.name loading="lazy")
+            img(src=photos[0].image_path alt=photos[0].alt || project.name loading="lazy")
     .project-content
         h3= project.name
         if project.skills && project.skills.length

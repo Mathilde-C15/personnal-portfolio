@@ -24,6 +24,13 @@
         }
     }
 
+    .admin-profile-preview:not([hidden]) {
+        display: block;
+        margin-top: 1rem;
+        object-fit: cover;
+        border-radius: v.$border;
+    }
+
     .admin-form > button {
         margin-top: 1rem;
         padding: 0.5rem 0.75rem;

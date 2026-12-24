@@ -10,6 +10,7 @@
 @use 'footer';
 @use 'admin';
 @use 'error';
+@use 'tablet';
 
 * {
     margin: 0;
@@ -48,7 +49,6 @@ body {
             content: '';
             display: block;
             height: 1px;
-            transform: scaleY(0.5);
             margin-bottom: 1.5rem;
             background: linear-gradient(
                 to right,
@@ -82,73 +82,79 @@ body {
     }
 }
 
-@media (width < 768px) {
-    html.theme-light {
-        color-scheme: light;
-        scrollbar-color: v.$light-green v.$light-background-color;
-
-        body {
-            background-color: v.$light-background-color;
-            color: v.$light-text-color;
-            background-image:
-                radial-gradient(
-                    ellipse at 0% 15%,
-                    rgba(114, 181, 87, 0.42),
-                    transparent 45%
-                ),
-                radial-gradient(
-                    ellipse at 100% 65%,
-                    rgba(114, 181, 87, 0.36),
-                    transparent 40%
-                );
-
-            a { color: inherit; }
-
-            section + section::before {
-                background: linear-gradient(to right, transparent, rgba(32, 32, 32, 0.4), transparent);
-            }
-        }
-
-        .header-link {
-            background: v.$light-background-color;
-
-            a + a::before { border-color: rgba(32, 32, 32, 0.35); }
-
-            a:hover { color: v.$light-green; }
-        }
-
-        .presentation-container {
-            .presentation-image {
-                background-color: rgb(216, 214, 213);
-            }
-
-            .link-bar {
-                a {
-                    border-width: 2px;
-                    border-color: rgba(32, 32, 32, 0.5);
-
-                    &:hover {
-                        background-color: rgb(192, 228, 176);
-                    }
-                }
-
-                a[href="#contact"] {
-                    background-color: v.$light-green;
-                    border-color: v.$light-green;
-                    color: v.$text-color;
-                }
-            }
-        }
-
-        .connexion-form form > button[type="submit"] {
-            background-color: v.$light-green;
-        }
-
-        .admin-section,
-        .admin-logout button { color: v.$text-color; }
-
-        .admin-page > .admin-note { color: inherit; }
+@media (width >= v.$desktop) {
+    body {
+        padding-inline: max(5vw, (100% - 90rem) / 2);
     }
+}
+
+html.theme-light {
+    color-scheme: light;
+    scrollbar-color: v.$light-green v.$light-background-color;
+
+    body {
+        background-color: v.$light-background-color;
+        color: v.$light-text-color;
+        background-image:
+            radial-gradient(
+                ellipse at 0% 15%,
+                rgba(114, 181, 87, 0.42),
+                transparent 45%
+            ),
+            radial-gradient(
+                ellipse at 100% 65%,
+                rgba(114, 181, 87, 0.36),
+                transparent 40%
+            );
+
+        a { color: inherit; }
+
+        section + section::before {
+            background: linear-gradient(to right, transparent, rgba(32, 32, 32, 0.4), transparent);
+        }
+    }
+
+    .header-link {
+        @media (width < 768px) {
+            background: v.$light-background-color;
+            a + a::before { border-color: rgba(32, 32, 32, 0.35); }
+        }
+
+        a:hover { color: v.$light-green; }
+    }
+
+    .presentation-container {
+        .profile-initials {
+            background-color: #d5e0c5;
+            color: v.$light-green;
+        }
+
+        .link-bar {
+            a {
+                border-width: 2px;
+                border-color: rgba(32, 32, 32, 0.5);
+
+                &:hover {
+                    background-color: rgb(192, 228, 176);
+                }
+            }
+
+            a[href="#contact"] {
+                background-color: v.$light-green;
+                border-color: v.$light-green;
+                color: v.$text-color;
+            }
+        }
+    }
+
+    .connexion-form form > button[type="submit"] {
+        background-color: v.$light-green;
+    }
+
+    .admin-section,
+    .admin-logout button { color: v.$text-color; }
+
+    .admin-page > .admin-note { color: inherit; }
 }
 
 

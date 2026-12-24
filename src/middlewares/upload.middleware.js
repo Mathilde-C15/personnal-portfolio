@@ -1,9 +1,8 @@
 const express = require('express');
 
 const maxFileSize = 5 * 1024 * 1024;
-const parseMultipart = express.raw({ type: 'multipart/form-data', limit: maxFileSize + 64 * 1024 });
-
-function uploadForm(fileField, sizeMessage) {
+function uploadForm(fileFields, sizeMessage, maxPerField = 1) {
+    const parseMultipart = express.raw({ type: 'multipart/form-data', limit: maxFileSize * fileFields.length * maxPerField + 64 * 1024 });
     return (req, res, next) => {
         if (!req.is('multipart/form-data')) return next();
 
@@ -23,12 +22,13 @@ function uploadForm(fileField, sizeMessage) {
                     if (fields.has(name)) req.body[name] = fields.getAll(name).filter(Boolean);
                 }
 
-                const file = fields.get(fileField);
-                if (file instanceof File && file.size > 0) {
-                    if (file.size > maxFileSize) {
+                for (const fileField of fileFields) {
+                    const files = fields.getAll(fileField).filter(file => file instanceof File && file.size);
+                    if (files.length > maxPerField || files.some(file => file.size > maxFileSize)) {
                         return res.status(413).json({ message: sizeMessage });
                     }
-                    req[fileField] = Buffer.from(await file.arrayBuffer());
+                    const buffers = await Promise.all(files.map(async file => Buffer.from(await file.arrayBuffer())));
+                    req[fileField] = maxPerField === 1 ? buffers[0] : buffers;
                 }
             } catch {
                 return res.status(400).json({ message: 'Formulaire illisible.' });
@@ -39,7 +39,9 @@ function uploadForm(fileField, sizeMessage) {
     };
 }
 
-const imageForm = uploadForm('image', 'L’image dépasse la limite de 5 Mo.');
-const cvForm = uploadForm('cvFile', 'Le CV dépasse la limite de 5 Mo.');
+const imageForm = uploadForm(['image'], 'L’image dépasse la limite de 5 Mo.');
+const cvForm = uploadForm(['cvFile', 'profileImage'], 'Chaque fichier est limité à 5 Mo.');
 
-module.exports = { imageForm, cvForm };
+const projectForm = uploadForm(['images'], 'Sélectionne 5 images maximum par envoi, de 5 Mo chacune au plus.', 5);
+
+module.exports = { imageForm, projectForm, cvForm };

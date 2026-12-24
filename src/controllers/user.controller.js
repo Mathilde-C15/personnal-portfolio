@@ -1,4 +1,6 @@
 const { User } = require('../models/user.model');
+const { Photo } = require('../models/photo.model');
+const { imageExtension, saveImage, discardImage } = require('../utils/image');
 const { saveCv, discardCv } = require('../utils/cv');
 const { revoquerSessions } = require('../middlewares/authentification.middleware');
 const { compteAutorise } = require('../config/security');
@@ -33,6 +35,7 @@ async function getUserById(req, res) {
 
 async function updateUser(req, res) {
     let uploadedCv;
+    let uploadedImage;
 
     try {
         const user = await User.findByPk(req.params.id, { attributes: profileFields });
@@ -85,14 +88,22 @@ async function updateUser(req, res) {
             return res.status(400).json({ message: 'Cette adresse est liée à la configuration administrateur.' });
         }
 
-        if (Object.hasOwn(body, 'id_picture')) {
-            const id = body.id_picture;
-            const pictureId = typeof id === 'string' && /^\d+$/.test(id) ? Number(id) : id;
+        const extension = imageExtension(req.profileImage);
+        if (req.profileImage && !extension) {
+            return res.status(400).json({ message: 'Choisis une photo JPEG, PNG ou WebP.' });
+        }
 
-            if (!Number.isInteger(pictureId) || pictureId <= 0 || pictureId > 2147483647) {
+        if (!req.profileImage && Object.hasOwn(body, 'id_picture')) {
+            const id = body.id_picture;
+            const pictureId = id === '' ? null : typeof id === 'string' && /^\d+$/.test(id) ? Number(id) : id;
+
+            if (pictureId !== null && (!Number.isInteger(pictureId) || pictureId <= 0 || pictureId > 2147483647)) {
                 return res.status(400).json({ message: 'Identifiant de photo invalide.' });
             }
 
+            if (pictureId && !await Photo.findByPk(pictureId, { attributes: ['id'] })) {
+                return res.status(400).json({ message: 'Cette photo est introuvable.' });
+            }
             changes.id_picture = pictureId;
         }
 
@@ -115,11 +126,24 @@ async function updateUser(req, res) {
             changes.cv = uploadedCv;
         }
 
-        if (Object.keys(changes).length === 0) {
+        if (!req.profileImage && Object.keys(changes).length === 0) {
             return res.status(400).json({ message: 'Aucun champ à modifier.' });
         }
 
-        await user.update(changes);
+        if (req.profileImage) {
+            uploadedImage = await saveImage(req.profileImage, extension);
+            await User.sequelize.transaction(async transaction => {
+                const photo = await Photo.create({
+                    image_path: uploadedImage,
+                    alt: 'Photo de profil',
+                    id_project: null
+                }, { transaction });
+                await user.update({ ...changes, id_picture: photo.id }, { transaction });
+            });
+            uploadedImage = undefined;
+        } else {
+            await user.update(changes);
+        }
         uploadedCv = undefined;
 
         if (changes.password) {
@@ -131,6 +155,7 @@ async function updateUser(req, res) {
         return res.status(200).json(profile);
     } catch (err) {
         await discardCv(uploadedCv);
+        await discardImage(uploadedImage);
         if (err instanceof UniqueConstraintError) {
             return res.status(409).json({ message: 'Cette adresse e-mail est déjà utilisée.' });
         }

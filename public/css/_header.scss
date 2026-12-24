@@ -18,40 +18,34 @@ header {
 }
 
 .theme-toggle {
-    display: none;
+    display: grid;
+    place-items: center;
+    width: 44px;
+    height: 44px;
+    padding: 0;
+    border: 0;
+    border-radius: 50%;
+    background: transparent;
+    color: #d3efbf;
+    cursor: pointer;
+
+    svg {
+        width: 1.25rem;
+        height: 1.25rem;
+    }
+
+    &:focus-visible {
+        outline: 2px solid currentColor;
+        outline-offset: -2px;
+    }
+}
+
+.theme-light {
+    .theme-toggle { color: v.$light-green; }
+    .theme-rays { display: none; }
 }
 
 @media (width < 768px) {
-    .theme-toggle {
-        display: grid;
-        place-items: center;
-        width: 44px;
-        height: 44px;
-        padding: 0;
-        border: 0;
-        border-radius: 50%;
-        background: transparent;
-        color: #d3efbf;
-        cursor: pointer;
-
-        svg {
-            width: 1.25rem;
-            height: 1.25rem;
-        }
-
-        &:focus-visible {
-            outline: 2px solid currentColor;
-            outline-offset: -2px;
-        }
-    }
-
-    .theme-light {
-        .theme-toggle { color: v.$light-green; }
-        .theme-rays { display: none; }
-    }
-}
-
-
     body.menu-open { overflow: hidden; }
     .menu-toggle {
         display: grid;
@@ -120,4 +114,29 @@ header {
         left: 1rem;
     }
     body.menu-open .header-link { transform: translateX(0); visibility: visible; }
+}
+
+@media (width >= v.$desktop) {
+    header { gap: 1rem; }
+}
+
+@media (width >= 768px) {
+    .header-actions { order: 1; }
+    .menu-toggle, .header-link a[download], .header-link .menu-admin { display: none; }
+
+    .header-link {
+        margin-left: auto;
+        display: flex;
+        align-items: center;
+        flex-wrap: wrap;
+        justify-content: flex-end;
+        gap: 0 1rem;
+
+        a {
+            padding-block: 0.8rem;
+
+            &:hover, &:focus-visible { color: #a8df82; }
+        }
+    }
+}
 

@@ -54,7 +54,7 @@ User.init(
         },
         id_picture: {
             type: DataTypes.INTEGER,
-            allowNull: false
+            allowNull: true
         }
     },
     {

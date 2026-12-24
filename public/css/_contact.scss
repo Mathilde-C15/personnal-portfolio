@@ -4,11 +4,9 @@
     --contact-accent: #a8df82;
     --contact-ink: #{v.$dark-background-color};
 
-    @media (width < 768px) {
-        .theme-light & {
-            --contact-accent: #{v.$light-green};
-            --contact-ink: white;
-        }
+    .theme-light & {
+        --contact-accent: #{v.$light-green};
+        --contact-ink: white;
     }
 
     form {

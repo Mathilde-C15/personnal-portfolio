@@ -3,9 +3,31 @@ const projectDots = document.querySelectorAll('.projects-controls button');
 const imageDialog = document.getElementById('project-image');
 const largeImage = imageDialog.querySelector('img');
 
-for (const button of document.querySelectorAll('.project-zoom')) {
+for (const gallery of document.querySelectorAll('.project-gallery')) {
+    const button = gallery.querySelector('.project-zoom');
+    const images = button.querySelectorAll('img');
+    const counter = gallery.querySelector('.gallery-controls span');
+    let current = 0;
+
+    function move(step) {
+        images[current].hidden = true;
+        current = (current + step + images.length) % images.length;
+        images[current].hidden = false;
+        counter.textContent = (current + 1) + ' / ' + images.length;
+    }
+
+    for (const arrow of gallery.querySelectorAll('[data-step]')) {
+        arrow.addEventListener('click', () => move(Number(arrow.dataset.step)));
+    }
+    if (counter) {
+        gallery.closest('dialog').addEventListener('keydown', event => {
+            if (event.key !== 'ArrowLeft' && event.key !== 'ArrowRight') return;
+            event.preventDefault();
+            move(event.key === 'ArrowLeft' ? -1 : 1);
+        });
+    }
     button.addEventListener('click', () => {
-        const image = button.querySelector('img');
+        const image = images[current];
         largeImage.src = image.src;
         largeImage.alt = image.alt;
         imageDialog.showModal();

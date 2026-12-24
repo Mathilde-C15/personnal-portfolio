@@ -6,7 +6,7 @@ const { ForeignKeyConstraintError } = require('sequelize');
 
 async function getAllProjects(req, res) {
     try {
-        const projects = await Project.findAll();
+        const projects = await Project.findAll({ include: [{ association: 'photos', separate: true, order: [['id', 'ASC']] }] });
 
         return res.status(200).json(projects);
     } catch (err) {
@@ -20,7 +20,7 @@ async function getAllProjects(req, res) {
 
 async function getProjectById(req, res) {
     try {
-        const project = await Project.findByPk(req.params.id);
+        const project = await Project.findByPk(req.params.id, { include: [{ association: 'photos', separate: true, order: [['id', 'ASC']] }] });
 
         if (!project) {
             return res.status(404).json({
@@ -64,31 +64,38 @@ function readProject(body = {}) {
     };
 }
 
+async function addPhotos(projectId, images, paths, transaction) {
+    for (const image of images) {
+        const imagePath = await saveImage(image, imageExtension(image));
+        paths.push(imagePath);
+        await Photo.create({ image_path: imagePath, alt: '', id_project: projectId }, { transaction });
+    }
+}
+
 async function createProject(req, res) {
-    let imagePath;
+    const paths = [];
 
     try {
         const data = readProject(req.body || {});
-        const extension = imageExtension(req.image);
-        if (!extension) {
+        const images = req.images || [];
+        if (!images.length || !images.every(imageExtension)) {
             return res.status(400).json({ message: 'Ajoute une photo JPEG, PNG ou WebP au projet.' });
         }
         if (!data) {
             return res.status(400).json({ message: 'Les données du projet sont invalides.' });
         }
 
-        imagePath = await saveImage(req.image, extension);
         const project = await sequelize.transaction(async (transaction) => {
             const createdProject = await Project.create(data.fields, { transaction });
             await createdProject.setSkills(data.skills, { transaction });
             await createdProject.setCategories(data.categories, { transaction });
-            await Photo.create({ image_path: imagePath, alt: '', id_project: createdProject.id }, { transaction });
+            await addPhotos(createdProject.id, images, paths, transaction);
             return createdProject;
         });
 
         return res.status(201).json(project);
     } catch (err) {
-        await discardImage(imagePath);
+        await Promise.all(paths.map(discardImage));
         if (err instanceof ForeignKeyConstraintError) {
             return res.status(400).json({ message: 'Catégorie ou compétence introuvable.' });
         }
@@ -99,13 +106,13 @@ async function createProject(req, res) {
 }
 
 async function updateProject(req, res) {
-    let imagePath;
+    const paths = [];
 
     try {
         const body = req.body || {};
         const data = readProject(body);
-        const extension = imageExtension(req.image);
-        if (req.image && !extension) {
+        const images = req.images || [];
+        if (!images.every(imageExtension)) {
             return res.status(400).json({ message: 'Choisis une image JPEG, PNG ou WebP.' });
         }
         if (!data) {
@@ -120,14 +127,11 @@ async function updateProject(req, res) {
 
             if (!currentProject) return null;
 
-            if (!extension && !(await Photo.count({ where: { id_project: currentProject.id }, transaction }))) {
+            if (!images.length && !(await Photo.count({ where: { id_project: currentProject.id }, transaction }))) {
                 return false;
             }
 
-            if (extension) {
-                imagePath = await saveImage(req.image, extension);
-                await Photo.create({ image_path: imagePath, alt: '', id_project: currentProject.id }, { transaction });
-            }
+            await addPhotos(currentProject.id, images, paths, transaction);
 
             await currentProject.update(data.fields, { transaction });
             if (Object.hasOwn(body, 'skillIds') || Object.hasOwn(body, 'id_skill')) {
@@ -149,7 +153,7 @@ async function updateProject(req, res) {
 
         return res.status(200).json(project);
     } catch (err) {
-        await discardImage(imagePath);
+        await Promise.all(paths.map(discardImage));
         if (err instanceof ForeignKeyConstraintError) {
             return res.status(400).json({ message: 'Catégorie ou compétence introuvable.' });
         }

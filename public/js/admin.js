@@ -6,6 +6,27 @@ for (const form of document.querySelectorAll('.admin-form')) {
     const button = form.querySelector('button[type="submit"]');
     let initialValues = new FormData(form);
 
+    if (form.dataset.profile) {
+        const galleryChoice = form.elements.namedItem('id_picture');
+        const upload = form.elements.namedItem('profileImage');
+        const preview = form.querySelector('.admin-profile-preview');
+        let previewUrl;
+        function showPreview() {
+            if (previewUrl) URL.revokeObjectURL(previewUrl);
+            const file = upload.files[0];
+            previewUrl = file ? URL.createObjectURL(file) : null;
+            const src = previewUrl || galleryChoice.selectedOptions[0]?.dataset.src;
+            preview.hidden = !src;
+            if (src) preview.src = src;
+            else preview.removeAttribute('src');
+        }
+        galleryChoice.addEventListener('change', () => {
+            upload.value = '';
+            showPreview();
+        });
+        upload.addEventListener('change', showPreview);
+    }
+
     form.addEventListener('submit', async (event) => {
         event.preventDefault();
 
@@ -13,6 +34,9 @@ for (const form of document.querySelectorAll('.admin-form')) {
 
         const formData = new FormData(form);
         const values = Object.fromEntries(formData);
+        if (formData.has('images')) {
+            values.images = formData.getAll('images').filter(file => file.size);
+        }
 
         if (form.dataset.profile) {
             for (const [name, value] of formData) {
@@ -69,7 +93,8 @@ for (const form of document.querySelectorAll('.admin-form')) {
                 return;
             }
 
-            if (form.dataset.create || form.dataset.delete || values.image?.size || form.closest('.photo-gallery')) {
+            const photoChanged = form.dataset.profile && (values.profileImage?.size || Object.hasOwn(values, 'id_picture'));
+            if (photoChanged || form.dataset.create || form.dataset.delete || values.images?.length || values.image?.size || form.closest('.photo-gallery')) {
                 const section = form.closest('.admin-section');
                 window.history.replaceState(null, '', '#' + section.id);
                 window.location.reload();

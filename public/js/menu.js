@@ -22,7 +22,10 @@ function setOpen(open, restoreFocus = false) {
 toggle.addEventListener('click', () => setOpen(toggle.getAttribute('aria-expanded') !== 'true'));
 overlay.addEventListener('click', () => setOpen(false, true));
 menu.addEventListener('click', (event) => {
-    if (event.target.closest('a')) setOpen(false, true);
+    if (!overlay.hidden && event.target.closest('a')) setOpen(false, true);
+});
+window.matchMedia('(width >= 768px)').addEventListener('change', event => {
+    if (event.matches && !overlay.hidden) setOpen(false);
 });
 document.addEventListener('keydown', (event) => {
     if (toggle.getAttribute('aria-expanded') !== 'true') return;
