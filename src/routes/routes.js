@@ -10,9 +10,9 @@ const { Photo } = require('../models/photo.model');
 const { Project } = require('../models/project.model');
 const { Skill } = require('../models/skill.model');
 const { connexion } = require('../controllers/authentification.controller');
-const { updateUser, updateDescription, getDescription } = require('../controllers/user.controller');
+const { updateUser, updateDescription } = require('../controllers/user.controller');
 const { createCategorie, updateCategorie, deleteCategorie } = require('../controllers/categorie.controller');
-const { createFormation, updateFormation, deleteFormation, getAllFormations } = require('../controllers/formation.controller');
+const { createFormation, updateFormation, deleteFormation } = require('../controllers/formation.controller');
 const { createExperience, updateExperience, deleteExperience } = require('../controllers/experiences.controller');
 const { createPhoto, updatePhoto, deletePhoto } = require('../controllers/photo.controller');
 const { createProject, updateProject, deleteProject } = require('../controllers/project.controller');
@@ -69,6 +69,33 @@ router.get('/', async (req, res) => {
         ],
         order: [['id', 'DESC'], ['skills', 'name', 'ASC']]
     });
+
+    if (req.query.demo === 'projets' && !production && req.app.get('env') === 'development') {
+        const photos = projects.flatMap(project => project.photos);
+        const examples = [
+            ['Atlas', 'Planification de voyages', 'React,Leaflet'],
+            ['Tempo', 'Agenda partagé', 'Vue.js,Node.js'],
+            ['Canopée', 'Suivi des plantes', 'JavaScript,Sass'],
+            ['Studio Nord', 'Portfolio de photographie', 'Pug,Express'],
+            ['Panier local', 'Marché de producteurs', 'PHP,MySQL'],
+            ['Pixel', 'Éditeur de pixel art', 'Canvas,JavaScript'],
+            ['Horizon', 'Prévisions météo', 'React,API REST'],
+            ['En cuisine', 'Carnet de recettes', 'Node.js,MySQL'],
+            ['Sprint', 'Gestion de tâches en équipe', 'TypeScript,React'],
+            ['Boussole', 'Recherche de randonnées', 'Vue.js,Leaflet'],
+            ['Chapitre', 'Bibliothèque personnelle', 'Express,Sequelize'],
+            ['Chrono', 'Suivi du temps de travail', 'HTML,CSS,JavaScript']
+        ];
+        examples.forEach(([name, description, stack], index) => {
+            projects.push({
+                id: 'demo-' + index,
+                name: name + ' (démo)',
+                description,
+                skills: stack.split(',').map(name => ({ name })),
+                photos: photos.length ? [photos[index % photos.length]] : []
+            });
+        });
+    }
 
     const experiences = await Experience.findAll({
         order: [['beginningDate', 'Desc']]
@@ -165,7 +192,7 @@ router.post('/contact', rateLimit({
 
 // 404
 router.use((req, res) => {
-    res.status(404).render('error/404');
+    res.set('X-Robots-Tag', 'noindex').status(404).render('error/404');
 });
 
 module.exports = router;

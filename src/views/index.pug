@@ -1,18 +1,28 @@
 extends layout
 
 block metadata
-    title= fullName + ' – Développeuse web | Portfolio'
-    meta(name="description" content="Découvrez les projets web de " + fullName + ", développeuse web, ses compétences techniques, ses expériences et ses formations. Consultez son CV et contactez-la.")
+    - const pageTitle = fullName + ' – Développeuse web | Portfolio'
+    - const summary = 'Découvrez les projets web de ' + fullName + ', développeuse web, ses compétences techniques et son parcours. ' + (cv ? 'Consultez son CV et contactez-la.' : 'Contactez-la pour votre projet.')
+    title= pageTitle
+    meta(name="description" content=summary)
+    meta(property="og:title" content=pageTitle)
+    meta(property="og:description" content=summary)
+    meta(property="og:type" content="website")
+    meta(property="og:locale" content="fr_FR")
     if publicUrl
         link(rel="canonical" href=publicUrl)
+        meta(property="og:url" content=publicUrl)
+        if profilePhoto && profilePhoto.image_path.startsWith('/')
+            meta(property="og:image" content=publicUrl + profilePhoto.image_path.slice(1))
+            meta(property="og:image:alt" content=profilePhoto.alt || fullName)
 
 block content
-    section(class="presentation-container" id="accueil")
+    section(class="presentation-container" id="accueil" itemscope itemtype="https://schema.org/Person")
         div(class="text-image")
             div(class="presentation-text")
-                p — Développeuse Web
+                p — #[span(itemprop="jobTitle") Développeuse Web]
                 div(class="name presentation-name")
-                    h1
+                    h1(itemprop="name")
                         = firstName + ' '
                         br
                         = lastName

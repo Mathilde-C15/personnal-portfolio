@@ -37,6 +37,7 @@ mixin formulaire(action, fields, element, profile, creation)
         if profile
             - const selectedPhoto = photos.find(photo => photo.id === element.id_picture)
             img.admin-profile-preview(src=selectedPhoto && selectedPhoto.image_path hidden=!selectedPhoto alt="Aperçu de la photo de profil" width="128" height="128")
+            button.admin-remove-picture(type="button" hidden=!selectedPhoto) Retirer la photo de profil
         button(type="submit")= creation ? 'Ajouter' : profile ? 'Enregistrer la présentation' : 'Enregistrer'
         p.admin-note(role="status")
 

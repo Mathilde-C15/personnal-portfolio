@@ -48,7 +48,34 @@ projectsList.addEventListener('click', event => {
 
 if (projectDots.length) {
     const mobile = window.matchMedia('(width < 768px)');
-    const cards = [...projectsList.children];
+    const more = document.querySelector('.projects-more');
+    const less = document.querySelector('.projects-less');
+    const cards = [...projectsList.children].filter(card => !card.hidden);
+    const initialCount = cards.length;
+    less?.addEventListener('click', () => {
+        showProject(0);
+        for (const card of cards.splice(initialCount)) card.hidden = true;
+        for (let i = initialCount; i < projectDots.length; i++) projectDots[i].hidden = true;
+        less.hidden = true;
+        more.hidden = false;
+        cards[0].querySelector('.project-open').focus({ preventScroll: true });
+        projectsList.scrollIntoView({ block: 'start' });
+    });
+    more?.addEventListener('click', () => {
+        const first = cards.length;
+        const end = Math.min(first + Number(more.dataset.batch), projectDots.length);
+        for (let i = first; i < end; i++) {
+            const card = projectsList.children[i];
+            card.hidden = false;
+            projectDots[i].hidden = false;
+            cards.push(card);
+        }
+        showProject(first);
+        more.hidden = end === projectDots.length;
+        less.hidden = false;
+        cards[first].querySelector('.project-open').focus({ preventScroll: true });
+        cards[first].scrollIntoView({ block: 'nearest' });
+    });
     const reducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)');
     let active = 0;
     let press;

@@ -10,6 +10,7 @@ for (const form of document.querySelectorAll('.admin-form')) {
         const galleryChoice = form.elements.namedItem('id_picture');
         const upload = form.elements.namedItem('profileImage');
         const preview = form.querySelector('.admin-profile-preview');
+        const removePicture = form.querySelector('.admin-remove-picture');
         let previewUrl;
         function showPreview() {
             if (previewUrl) URL.revokeObjectURL(previewUrl);
@@ -17,6 +18,8 @@ for (const form of document.querySelectorAll('.admin-form')) {
             previewUrl = file ? URL.createObjectURL(file) : null;
             const src = previewUrl || galleryChoice.selectedOptions[0]?.dataset.src;
             preview.hidden = !src;
+            removePicture.hidden = !src;
+            status.textContent = '';
             if (src) preview.src = src;
             else preview.removeAttribute('src');
         }
@@ -25,6 +28,15 @@ for (const form of document.querySelectorAll('.admin-form')) {
             showPreview();
         });
         upload.addEventListener('change', showPreview);
+        removePicture.addEventListener('click', () => {
+            galleryChoice.value = '';
+            upload.value = '';
+            showPreview();
+            status.textContent = initialValues.get('id_picture')
+                ? 'Enregistre la présentation pour retirer la photo du profil. Elle restera dans la galerie.'
+                : 'Sélection annulée.';
+            button.focus();
+        });
     }
 
     form.addEventListener('submit', async (event) => {

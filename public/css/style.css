@@ -42,9 +42,64 @@ header {
   color: rgb(30, 111, 40);
 }
 .theme-light .theme-rays {
-  display: none;
+  opacity: 0;
+  transform: scale(0.4);
+}
+.theme-light .theme-core {
+  transform: scale(2);
+}
+.theme-light .theme-shadow {
+  transform: translateX(-14px);
 }
 
+.theme-rays, .theme-core {
+  transform-origin: 12px 12px;
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .theme-changing .theme-toggle svg {
+    animation: theme-spin 650ms ease-in-out;
+  }
+  .theme-changing .theme-rays {
+    transition: transform 250ms, opacity 250ms;
+  }
+  .theme-changing .theme-core, .theme-changing .theme-shadow {
+    transition: transform 350ms 80ms;
+  }
+  .theme-changing.theme-fade, .theme-changing.theme-fade body, .theme-changing.theme-fade body *:where(:not(.theme-toggle *)) {
+    transition: background-color 350ms, color 350ms, border-color 350ms;
+  }
+  .theme-changing::view-transition-old(root),
+  .theme-changing::view-transition-new(root) {
+    animation: none;
+    mix-blend-mode: normal;
+  }
+  .theme-changing::view-transition-new(root) {
+    animation: theme-reveal 650ms ease-in-out;
+  }
+}
+@keyframes theme-reveal {
+  from {
+    clip-path: circle(0 at var(--theme-origin));
+  }
+  to {
+    clip-path: circle(var(--theme-radius) at var(--theme-origin));
+  }
+}
+@keyframes theme-spin {
+  0% {
+    transform: rotate(0) scale(1);
+  }
+  40% {
+    transform: rotate(160deg) scale(0.8);
+  }
+  78% {
+    transform: rotate(360deg) scale(1.15);
+  }
+  100% {
+    transform: rotate(360deg) scale(1);
+  }
+}
 @media (width < 768px) {
   body.menu-open {
     overflow: hidden;
@@ -337,6 +392,29 @@ body:has(.project-detail[open], .project-image[open]) {
   overflow: hidden;
 }
 
+.projects-container .project-card[hidden], .projects-container .projects-controls button[hidden] {
+  display: none;
+}
+.projects-container .projects-actions {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 0.75rem;
+  margin-top: 1.5rem;
+}
+.projects-container .projects-actions button:not([hidden]) {
+  padding: 0.75rem 1.5rem;
+  border: 1px solid var(--project-accent);
+  border-radius: 2rem;
+  background: transparent;
+  color: var(--project-accent);
+  font: inherit;
+  cursor: pointer;
+}
+.projects-container .projects-actions button:not([hidden]):hover, .projects-container .projects-actions button:not([hidden]):focus-visible {
+  background: var(--project-accent);
+  color: var(--project-background);
+}
 .projects-container > h2 {
   padding-bottom: 1em;
 }
@@ -1433,8 +1511,13 @@ html {
 }
 
 .name > h1,
-.name > h3 {
+.name > span {
   line-height: 0.8;
+}
+.name > span {
+  display: block;
+  font-size: 1.17em;
+  font-weight: bold;
 }
 
 body {

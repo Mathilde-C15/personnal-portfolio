@@ -167,7 +167,7 @@ async function deletePhoto(req, res) {
 
         if (status === 409) {
             return res.status(409).json({
-                message: 'Choisis d’abord une autre photo de profil avant de supprimer celle-ci.'
+                message: 'Retire d’abord la photo de profil dans Présentation et enregistre la modification.'
             });
         }
 

@@ -5,6 +5,33 @@ body:has(.project-detail[open], .project-image[open]) {
 }
 
 .projects-container {
+    .project-card[hidden], .projects-controls button[hidden] {
+        display: none;
+    }
+
+    .projects-actions {
+        display: flex;
+        flex-wrap: wrap;
+        justify-content: center;
+        gap: .75rem;
+        margin-top: 1.5rem;
+    }
+
+    .projects-actions button:not([hidden]) {
+        padding: .75rem 1.5rem;
+        border: 1px solid var(--project-accent);
+        border-radius: 2rem;
+        background: transparent;
+        color: var(--project-accent);
+        font: inherit;
+        cursor: pointer;
+
+        &:hover, &:focus-visible {
+            background: var(--project-accent);
+            color: var(--project-background);
+        }
+    }
+
     > h2 {
         padding-bottom: 1em;
     }

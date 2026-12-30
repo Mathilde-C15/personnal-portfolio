@@ -37,6 +37,7 @@ function securiserReponse(req, res, next) {
         ].join('; ')
     });
     if (production) res.set('Strict-Transport-Security', 'max-age=31536000');
+    else res.set('X-Robots-Tag', 'noindex');
     next();
 }
 
